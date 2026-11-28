@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Germ Defenders</title>
+<link rel="stylesheet" href="../../shared/kids.css?v=6">
+<style>
+  body { background: linear-gradient(160deg, #0f2b3d 0%, #18425c 50%, #2b1d5c 100%); background-attachment: fixed; }
+  .logo h1 { color: #7ce0ff; } .logo small { color: #d6f2ff; } footer { color: #d6f2ff; }
+  #cv { width: 100%; display: block; border-radius: 22px; touch-action: none; }
+  .chap { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  .chap button { border: none; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; padding: 4px 10px; cursor: pointer; }
+  .chap button.on { background: #7ce0ff; transform: scale(1.15); } .chap button.seen { box-shadow: 0 0 0 2px #06d6a0 inset; }
+  .cname { font-size: 26px; font-weight: 700; color: #7ce0ff; text-align: center; margin-top: 6px; }
+  .actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; min-height: 48px; }
+  .txt { font-size: 19px; line-height: 1.5; } .lesson { margin-top: 8px; background: #d3f8e2; border-radius: 14px; padding: 8px 12px; font-size: 17px; font-weight: 600; color: #036b4f; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin-top: 8px; }
+  .steps div { background: #eef6ff; border-radius: 12px; padding: 6px; text-align: center; font-size: 13px; opacity: .45; }
+  .steps div.on { opacity: 1; background: #d3f8e2; } .steps div b { display: block; font-size: 26px; }
+  .when { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .when button { border: 3px solid #eee; background: #fff; border-radius: 16px; padding: 8px; font-family: inherit; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .when button .e { font-size: 32px; display: block; } .when button.yes { border-color: #06d6a0; background: #d3f8e2; } .when button.no { border-color: #adb5bd; background: #f1f3f5; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="big">🦠</span>
+    <div><h1>Germ Defenders</h1><small>How germs spread, how your body fights back, and how YOU can stop them, <b data-kid-name>Kavikuyil</b>!</small></div>
+  </div>
+  <div class="badges" data-kids-badges data-home="../../index.html"></div>
+</header>
+
+<main class="split">
+  <div>
+    <section class="card space-card" style="background:#081a26">
+      <canvas id="cv"></canvas>
+      <div class="cname" id="cName"></div>
+      <div class="actions" id="actions"></div>
+      <div class="chap" id="chap"></div>
+      <div class="row"><button class="btn" id="prev">⬅️ Back</button><button class="btn big green" id="next">Next ➡️</button></div>
+    </section>
+  </div>
+  <div>
+    <section class="card"><div class="txt" id="txt"></div><div class="lesson" id="lesson"></div><div id="extra"></div></section>
+    <section class="card" data-kuyil></section>
+  </div>
+</main>
+
+<section data-learn></section>
+<footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · Earth &amp; Sky 🌍</footer>
+
+<script src="../../shared/kids.js?v=6"></script>
+<script src="../../shared/zoomer.js?v=6"></script>
+<script>
+const $ = s => document.querySelector(s);
+const K = Kids.name, N = Kids.nick, { glow, rng } = Kids.zoomer;
+const TAU = Math.PI * 2;
+const cv = $('#cv'), ctx = cv.getContext('2d');
+let W = 800, H = 520;
+function size() { const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth || 800; H = Math.round(W * .62); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+size(); addEventListener('resize', size);
+const label = (text, x, y, size = 15, color = '#fff') => { ctx.font = `700 ${size}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y); };
+const emoji = (e, x, y, s) => { ctx.font = `${s}px system-ui, "Apple Color Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); };
+// a cartoon germ (virus-like ball with spikes and a cheeky face)
+function germ(x, y, r, t, c = '#7bd389', face = true) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 2 + x) * .3);
+  ctx.strokeStyle = c; ctx.lineWidth = Math.max(1.5, r * .15);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * TAU; ctx.beginPath(); ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); ctx.lineTo(Math.cos(a) * r * 1.45, Math.sin(a) * r * 1.45); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 1.5, Math.sin(a) * r * 1.5, r * .15, 0, TAU); ctx.fill(); }
+  const g = ctx.createRadialGradient(-r * .3, -r * .3, r * .1, 0, 0, r); g.addColorStop(0, '#d8ffd9'); g.addColorStop(1, c); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+  if (face && r > 7) { ctx.fillStyle = '#1b3a1f'; ctx.beginPath(); ctx.arc(-r * .3, -r * .15, r * .12, 0, TAU); ctx.arc(r * .3, -r * .15, r * .12, 0, TAU); ctx.fill(); ctx.strokeStyle = '#1b3a1f'; ctx.lineWidth = Math.max(1, r * .08); ctx.beginPath(); ctx.arc(0, r * .15, r * .3, .2, Math.PI - .2); ctx.stroke(); }
+  ctx.restore();
+}
+function wbc(x, y, r, t) { // a white blood cell, our hero
+  ctx.save(); ctx.translate(x, y); glow(ctx, 0, 0, r * 1.8, 'rgba(220,230,255,.35)');
+  ctx.fillStyle = 'rgba(245,248,255,.95)'; ctx.beginPath(); for (let i = 0; i <= 16; i++) { const a = i / 16 * TAU, rr = r * (1 + .1 * Math.sin(a * 4 + t * 3)); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } ctx.fill();
+  ctx.fillStyle = '#8e5bd6'; ctx.beginPath(); ctx.arc(-r * .25, -r * .1, r * .3, 0, TAU); ctx.arc(r * .25, r * .05, r * .28, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(-r * .3, -r * .45, r * .08, 0, TAU); ctx.arc(r * .1, -r * .45, r * .08, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function person(x, y, s, mood, t, face = '#f2c9a0') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#4d7cfe'; ctx.beginPath(); ctx.roundRect(-30, 30, 60, 90, 20); ctx.fill();
+  ctx.fillStyle = face; ctx.beginPath(); ctx.arc(0, 0, 34, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#3b2a20'; ctx.beginPath(); ctx.arc(0, -10, 34, Math.PI, TAU); ctx.fill();
+  ctx.fillStyle = '#222';
+  if (mood === 'sneeze') { ctx.lineWidth = 3; ctx.strokeStyle = '#222'; ctx.beginPath(); ctx.moveTo(4, -2); ctx.lineTo(14, 2); ctx.moveTo(4, 6); ctx.lineTo(14, 2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(22, 14, 7, 9, 0, 0, TAU); ctx.fill(); }
+  else if (mood === 'sick') { ctx.beginPath(); ctx.arc(8, 0, 3, 0, TAU); ctx.arc(22, 0, 3, 0, TAU); ctx.fill(); ctx.strokeStyle = '#222'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(15, 20, 7, Math.PI + .3, TAU - .3); ctx.stroke(); ctx.fillStyle = 'rgba(255,90,90,.35)'; ctx.beginPath(); ctx.arc(15, 10, 12, 0, TAU); ctx.fill(); }
+  else { ctx.beginPath(); ctx.arc(8, -2, 3.5, 0, TAU); ctx.arc(22, -2, 3.5, 0, TAU); ctx.fill(); ctx.strokeStyle = '#222'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(15, 12, 7, .3, Math.PI - .3); ctx.stroke(); }
+  ctx.restore();
+}
+
+/* ---------- state for each chapter ---------- */
+const S = { covered: false, drops: [], sneezeAt: -9, touched: 0, handGerms: [], onFace: 0, gen: 0, genAt: 0, battle: [], defenders: [], health: 30, scrub: 0, scrubTime: 0, washGerms: [], washing: false, washStart: 0, when: {} };
+const rr = rng(77);
+function sneeze(now) {
+  S.sneezeAt = now; S.drops = Array.from({ length: S.covered ? 30 : 160 }, () => ({ a: (rr() - .5) * (S.covered ? 2.6 : .7) + (S.covered ? Math.PI * .9 : 0), v: (S.covered ? 40 : 160) + rr() * (S.covered ? 50 : 260), s: 1.5 + rr() * 3.5, g: rr() < .3 }));
+  Kids.sfx.whoosh(); if (!S.covered) Kids.speak('Achoo!', true, 1.2);
+  if (typeof ch !== 'undefined') ch.check({ chap: cur });
+}
+
+const CH = [
+  { e: '🤧', n: '1. Achoo!', t: 'When someone with a cold or flu sneezes, thousands of tiny droplets shoot out of their nose and mouth, faster than a car! Each droplet can carry germs (viruses or bacteria) that you cannot see. They can fly 1 to 2 metres!', l: '💡 Cover your sneeze with your elbow or a tissue, and stay a little away from people who are sneezing.',
+    actions: [['🤧 Make him sneeze', () => sneeze(performance.now() / 1000)], ['💪 Cover with elbow: ON/OFF', b => { S.covered = !S.covered; b.classList.toggle('on', S.covered); Kids.sfx.pop(); }]],
+    draw(t) {
+      ctx.fillStyle = '#cfe8f7'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#9fc5dd'; ctx.fillRect(0, H * .82, W, H);
+      const dt = t - S.sneezeAt, sx = W * .22, sy = H * .42, sneezing = dt < .8;
+      person(sx, sy, 1.3, sneezing ? 'sneeze' : 'sick', t);
+      if (S.covered) { ctx.fillStyle = '#4d7cfe'; ctx.beginPath(); ctx.ellipse(sx + 40, sy + 14, 26, 14, -.3, 0, TAU); ctx.fill(); label('elbow!', sx + 40, sy - 22, 14, '#1d3fa0'); }
+      person(W * .78, sy, 1.3, 'happy', t, '#e0b088');
+      ctx.strokeStyle = 'rgba(20,60,90,.5)'; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(sx + 50, H * .88); ctx.lineTo(W * .7, H * .88); ctx.stroke(); ctx.setLineDash([]);
+      label('about 2 metres', (sx + W * .7) / 2, H * .93, 15, '#1d3f5a');
+      S.drops.forEach(d => { const k = Math.min(dt, 2.4), dist = d.v * (1 - Math.exp(-k * 1.2)) * (W / 800) * 1.3;
+        const x = sx + 45 + Math.cos(d.a) * dist, y = sy + 14 + Math.sin(d.a) * dist * .6 + k * k * 8;
+        ctx.globalAlpha = Math.max(0, 1 - dt / 4.5); if (d.g) germ(x, y, 4 + d.s, t, '#5cbf6a', false); else { ctx.fillStyle = 'rgba(80,140,200,.7)'; ctx.beginPath(); ctx.arc(x, y, d.s, 0, TAU); ctx.fill(); } ctx.globalAlpha = 1; });
+      if (dt > 1.2 && dt < 4 && !S.covered) label('Eww! The germs reached the other person! 😟', W / 2, H * .12, 18, '#b00020');
+      if (dt > 1.2 && dt < 4 && S.covered) label('Well done! The elbow stopped most of the germs! 💪', W / 2, H * .12, 18, '#036b4f');
+    } },
+  { e: '✋', n: '2. Germs on hands', t: 'Germs land on things we touch: door handles, phones, toys, taps and railings. When we touch them, the germs move onto our HANDS. We can\'t see them, but this special germ-glow view shows them!', l: '💡 Germs travel on hands. That is why we wash our hands so often.',
+    actions: [['🚪 Touch the door handle', () => { S.touched++; for (let i = 0; i < 14; i++) S.handGerms.push([rr(), rr(), rr()]); Kids.sfx.pop(); ch.check({ touched: S.touched }); }], ['📱 Touch the phone', () => { S.touched++; for (let i = 0; i < 10; i++) S.handGerms.push([rr(), rr(), rr()]); Kids.sfx.pop(); }]],
+    draw(t) {
+      ctx.fillStyle = '#10122e'; ctx.fillRect(0, 0, W, H);
+      emoji('🖐️', W * .5, H * .5, H * .7);
+      S.handGerms.forEach(([x, y, k], i) => germ(W * (.38 + x * .25), H * (.3 + y * .45), 5 + k * 5, t + i, '#9cff6a', false));
+      emoji('🚪', W * .12, H * .4, H * .25); emoji('📱', W * .88, H * .4, H * .2);
+      for (let i = 0; i < 6; i++) { germ(W * .12 + Math.sin(i * 2) * 25, H * .35 + Math.cos(i * 3) * 25, 6, t + i, '#9cff6a', false); germ(W * .88 + Math.sin(i * 2) * 18, H * .38 + Math.cos(i * 3) * 18, 5, t + i, '#9cff6a', false); }
+      label(`Germs on your hand: about ${(S.handGerms.length * 1000).toLocaleString('en-IN')}!`, W / 2, H * .9, 18, '#c8ff9c');
+    } },
+  { e: '👃', n: '3. Sneaking inside', t: 'Then we touch our eyes, nose or mouth, or we eat food with dirty hands… and the germs sneak INSIDE our body! Most people touch their face many times every hour without noticing.', l: '💡 Wash hands before eating, and try not to touch your eyes, nose and mouth.',
+    actions: [['👆 Touch your face', () => { S.onFace = performance.now() / 1000; Kids.sfx.oops(); ch.check({ face: true }); }], ['🍪 Eat with dirty hands', () => { S.onFace = performance.now() / 1000; Kids.sfx.oops(); ch.check({ face: true }); }]],
+    draw(t) {
+      ctx.fillStyle = '#f6e7da'; ctx.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = H * .48, r = H * .36;
+      ctx.fillStyle = '#f2c9a0'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#3b2a20'; ctx.beginPath(); ctx.arc(cx, cy - r * .2, r, Math.PI * 1.05, TAU - .05); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(cx - r * .35, cy, r * .14, r * .1, 0, 0, TAU); ctx.ellipse(cx + r * .35, cy, r * .14, r * .1, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#3b2a20'; ctx.beginPath(); ctx.arc(cx - r * .35, cy, r * .06, 0, TAU); ctx.arc(cx + r * .35, cy, r * .06, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#d99a78'; ctx.beginPath(); ctx.ellipse(cx, cy + r * .22, r * .1, r * .14, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#b5475b'; ctx.beginPath(); ctx.ellipse(cx, cy + r * .55, r * .25, r * .1, 0, 0, TAU); ctx.fill();
+      const dt = t - S.onFace;
+      if (dt < 4) {
+        const hx = cx + r * 1.4 - Math.min(1, dt * 1.5) * r * .9; emoji('🤚', hx, cy + r * .3, r * .7);
+        for (let i = 0; i < 12; i++) { const f = Math.min(1, Math.max(0, dt - .6) * .8), tgt = [[cx, cy + r * .22], [cx, cy + r * .55], [cx - r * .35, cy]][i % 3];
+          germ(hx + (tgt[0] - hx) * f + Math.sin(i) * 14 * (1 - f), cy + r * .3 + (tgt[1] - cy - r * .3) * f + Math.cos(i) * 14 * (1 - f), 7 * (1 - f * .5), t + i, '#5cbf6a', false); }
+        if (dt > 1.6) label('The germs got in through the nose, mouth and eyes! 😲', W / 2, H * .08, 18, '#b00020');
+      } else label('Tap a button below to see how germs get in', W / 2, H * .08, 17, '#5a3b2a');
+      label('eyes', cx + r * .7, cy - r * .1, 13, '#5a3b2a'); label('nose', cx + r * .35, cy + r * .25, 13, '#5a3b2a'); label('mouth', cx + r * .5, cy + r * .6, 13, '#5a3b2a');
+    } },
+  { e: '📈', n: '4. Germs multiply', t: 'Inside the body, a virus sneaks into one of our cells and tricks it into making copies of the virus. The cell fills up and BURSTS, letting out lots of new viruses, which go into more cells… 1 becomes 2, 4, 8, 16… very fast!', l: '💡 This is why stopping germs at the start (with clean hands!) matters so much.',
+    actions: [['➕ Next round of copies', () => { if (S.gen < 10) { S.gen++; S.genAt = performance.now() / 1000; Kids.sfx.pop(); ch.check({ gen: S.gen }); } }], ['🔁 Start again', () => { S.gen = 0; }]],
+    draw(t) {
+      ctx.fillStyle = '#3d0f1f'; ctx.fillRect(0, 0, W, H);
+      const cells = 12;
+      for (let i = 0; i < cells; i++) { const x = W * (.1 + (i % 6) * .16), y = H * (.32 + Math.floor(i / 6) * .36), infected = i < Math.min(cells, Math.pow(2, S.gen) / 2), burst = infected && S.gen > Math.log2(i * 2 + 2) + 1;
+        if (burst) { ctx.strokeStyle = 'rgba(255,150,170,.4)'; ctx.setLineDash([4, 6]); ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, H * .12, 0, TAU); ctx.stroke(); ctx.setLineDash([]); continue; }
+        const g = ctx.createRadialGradient(x - 10, y - 10, 5, x, y, H * .12); g.addColorStop(0, '#ffd1dc'); g.addColorStop(1, infected ? '#e0607e' : '#d98aa0'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, H * .12, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#7b3f9c'; ctx.beginPath(); ctx.arc(x, y, H * .035, 0, TAU); ctx.fill();
+        if (infected) for (let k = 0; k < 5; k++) germ(x + Math.cos(k * 1.3 + t) * H * .06, y + Math.sin(k * 1.3 + t) * H * .06, 5, t + k, '#7bd389', false); }
+      const n = Math.pow(2, S.gen), shown = Math.min(n, 220), r2 = rng(5);
+      for (let i = 0; i < shown; i++) germ(r2() * W, r2() * H, 6, t + i, '#9cff6a', false);
+      label(`Viruses: ${n.toLocaleString('en-IN')}`, W / 2, H * .08, 26, '#c8ff9c');
+      if (S.gen >= 10) label('Over 1,000 from just ONE! Time for the body to fight back!', W / 2, H * .93, 17, '#ffd166');
+    } },
+  { e: '🚨', n: '5. Sound the alarm!', t: 'Our body notices the germs and sounds the alarm! We may get a fever (the body heats up, which makes it harder for germs to grow), a runny nose, a cough or a sore throat. These feel yucky, but they are signs that our body is FIGHTING.', l: '💡 Feeling sick means your body\'s army is working hard. Tell a grown-up, and rest.',
+    actions: [],
+    draw(t) {
+      ctx.fillStyle = '#1b0f2e'; ctx.fillRect(0, 0, W, H);
+      const flash = Math.sin(t * 6) > 0; ctx.fillStyle = flash ? 'rgba(255,40,60,.18)' : 'rgba(0,0,0,0)'; ctx.fillRect(0, 0, W, H);
+      person(W * .3, H * .42, 1.5, 'sick', t);
+      const tx = W * .62, ty = H * .2, th = H * .55, lvl = .55 + .1 * Math.sin(t);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(tx - 14, ty, 28, th, 14); ctx.fill(); ctx.beginPath(); ctx.arc(tx, ty + th + 14, 24, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ef233c'; ctx.beginPath(); ctx.roundRect(tx - 7, ty + th * (1 - lvl), 14, th * lvl + 10, 7); ctx.fill(); ctx.beginPath(); ctx.arc(tx, ty + th + 14, 17, 0, TAU); ctx.fill();
+      label('38.5 °C: fever!', tx + 90, ty + th * (1 - lvl), 17, '#ffb3b3');
+      for (let i = 0; i < 6; i++) wbc(W * .82 + Math.sin(t * 2 + i) * 30, ((t * 60 + i * 90) % (H + 80)) - 40, 22, t + i);
+      label('🚨 white blood cells are on their way!', W * .55, H * .93, 18, '#e6e6ff');
+    } },
+  { e: '⚔️', n: '6. The big battle!', t: 'Our white blood cells are the body\'s army. Some gobble up germs. Others make ANTIBODIES: tiny Y-shaped tags that stick to germs so they can\'t do harm. YOUR TURN: tap the germs to send in the white blood cells!', l: '💡 Your body has an amazing army. Good food, water and sleep help the army be strong!',
+    actions: [['🔁 New battle', () => startBattle()]],
+    draw(t) {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#5a0012'); g.addColorStop(.5, '#8a1030'); g.addColorStop(1, '#5a0012'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      S.battle.forEach(b => { if (b.dead) return; b.x += Math.cos(b.a) * .6; b.y += Math.sin(b.a) * .6; b.a += Math.sin(t + b.k) * .02; if (b.x < 20 || b.x > W - 20) b.a = Math.PI - b.a; if (b.y < 30 || b.y > H - 30) b.a = -b.a;
+        germ(b.x, b.y, 14, t + b.k, '#7bd389'); if (b.tag) { ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x + 18, b.y - 18); ctx.lineTo(b.x + 26, b.y - 26); ctx.moveTo(b.x + 26, b.y - 26); ctx.lineTo(b.x + 22, b.y - 34); ctx.moveTo(b.x + 26, b.y - 26); ctx.lineTo(b.x + 34, b.y - 30); ctx.stroke(); } });
+      S.defenders.forEach(d => { const tg = d.target; if (!tg.dead) { d.x += (tg.x - d.x) * .08; d.y += (tg.y - d.y) * .08; if (Math.hypot(tg.x - d.x, tg.y - d.y) < 16) { tg.dead = true; Kids.sfx.pop(); S.health = Math.min(100, S.health + 7); } } else d.life -= .02; wbc(d.x, d.y, 26, t); });
+      S.defenders = S.defenders.filter(d => d.life > 0);
+      const left = S.battle.filter(b => !b.dead).length;
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(W * .2, 14, W * .6, 18); ctx.fillStyle = S.health > 70 ? '#06d6a0' : S.health > 40 ? '#ffd166' : '#ef476f'; ctx.fillRect(W * .2, 14, W * .6 * S.health / 100, 18);
+      label(`Health ${Math.round(S.health)}%  ·  germs left: ${left}`, W / 2, 46, 16);
+      if (!left && S.battle.length) { label('🎉 YOU WON! The germs are gone!', W / 2, H / 2, 30, '#ffd166'); if (!S.won) { S.won = true; Kids.addStar(); Kids.confetti(); Kids.sfx.yay(); ch.check({ won: true }); } }
+    } },
+  { e: '💪', n: '7. Getting better', t: 'The army wins! The fever goes down and you feel better. Rest, water, good food and sleep help the body heal. And the best part: the body REMEMBERS the germ with special memory cells, so next time it can fight it much faster. Vaccines teach the body to remember germs without getting sick!', l: '💡 Rest, drink water, eat well and sleep: they help your body recover.',
+    actions: [],
+    draw(t) {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#bde0fe'); g.addColorStop(1, '#fff1c1'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      glow(ctx, W * .85, H * .15, 80, 'rgba(255,210,90,.8)'); emoji('☀️', W * .85, H * .15, 60);
+      person(W * .3, H * .45, 1.5, 'happy', t);
+      [['🛌', 'rest'], ['💧', 'water'], ['🍲', 'good food'], ['😴', 'sleep']].forEach(([e, n], i) => { const x = W * (.55 + (i % 2) * .18), y = H * (.38 + Math.floor(i / 2) * .3) + Math.sin(t * 2 + i) * 5; emoji(e, x, y, 50); label(n, x, y + 40, 15, '#1d3f5a'); });
+      wbc(W * .12, H * .2, 26, t); label('memory cell: "I remember you, germ!"', W * .3, H * .1, 15, '#3b2a7a');
+    } },
+  { e: '🧼', n: '8. Stop the germs!', t: 'The best way to beat germs is to stop them getting in! Wash your hands with soap and water for 20 seconds. Soap breaks germs apart and water washes them away. YOUR TURN: rub the hand to scrub away all the germs!', l: '💡 Wash your hands: before eating, after using the toilet, after playing outside, after sneezing or coughing, and after touching animals.',
+    actions: [['🧼 Start washing (20 seconds)', () => startWash()]],
+    draw(t) {
+      ctx.fillStyle = '#e8f6ff'; ctx.fillRect(0, 0, W, H);
+      emoji('🖐️', W / 2, H * .55, H * .72);
+      const el = S.washing ? t - S.washStart : 0;
+      S.washGerms.forEach(gm => { if (gm.gone < 1) { ctx.globalAlpha = 1 - gm.gone; germ(gm.x * W, gm.y * H, 9, t + gm.k, '#5cbf6a', true); ctx.globalAlpha = 1; } });
+      S.bubbles = (S.bubbles || []).filter(b => (b.l -= .01) > 0); S.bubbles.forEach(b => { ctx.strokeStyle = `rgba(120,180,255,${b.l})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y - (1 - b.l) * 30, b.r, 0, TAU); ctx.stroke(); });
+      if (S.washing) {
+        const left = Math.max(0, 20 - el), p = el / 20;
+        ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.arc(W * .88, H * .16, 46, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#06d6a0'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(W * .88, H * .16, 40, -Math.PI / 2, -Math.PI / 2 + Math.min(1, p) * TAU); ctx.stroke();
+        label(Math.ceil(left) + 's', W * .88, H * .16, 22, '#1d3f5a');
+        const step = STEPS[Math.min(STEPS.length - 1, Math.floor(p * STEPS.length))]; label(`${step[0]} ${step[1]}`, W * .4, H * .08, 20, '#1d3f5a');
+        [...document.querySelectorAll('.steps div')].forEach((d, i) => d.classList.toggle('on', i <= Math.floor(p * STEPS.length)));
+        if (el >= 20) finishWash();
+      } else label(S.washGerms.length ? 'Press Start, then rub the hand with your finger or mouse!' : 'Sparkling clean! ✨', W / 2, H * .08, 18, '#1d3f5a');
+    } },
+];
+const STEPS = [['💧', 'Wet'], ['🧼', 'Soap'], ['🤲', 'Palms'], ['✋', 'Backs'], ['🖐️', 'Between fingers'], ['👍', 'Thumbs'], ['💅', 'Nails'], ['🚿', 'Rinse']];
+function startBattle() { S.won = false; S.health = 30; S.defenders = []; S.battle = Array.from({ length: 12 }, (_, i) => ({ x: 60 + rr() * (W - 120), y: 70 + rr() * (H - 120), a: rr() * TAU, k: i, dead: false, tag: false })); }
+function startWash() { S.washing = true; S.washStart = performance.now() / 1000; S.washGerms = Array.from({ length: 24 }, (_, i) => ({ x: .36 + rr() * .28, y: .3 + rr() * .5, k: i, gone: 0 })); Kids.sfx.pop(); Kids.speak('Wet, soap, and scrub for 20 seconds!', true); }
+function finishWash() {
+  S.washing = false; const left = S.washGerms.filter(g => g.gone < 1).length; S.washGerms.forEach(g => g.gone = 1);
+  Kids.sfx.yay(); Kids.confetti(); Kids.addStar(); Kids.banner(`🧼 Squeaky clean, ${N}!`);
+  Kids.speak(left ? 'Twenty seconds! Rinse and dry. Great washing!' : 'Twenty seconds, and every germ is gone! Rinse and dry. Super clean!', true);
+  ch.check({ washed: true });
+}
+// tapping and rubbing on the picture
+function at(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+cv.addEventListener('pointerdown', e => {
+  const [x, y] = at(e);
+  if (cur === 5) { let best = null, bd = 60; S.battle.forEach(b => { if (!b.dead && !b.chased) { const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = b; } } });
+    if (best) { best.chased = true; best.tag = true; S.defenders.push({ x: x + (rr() - .5) * 200, y: y + (rr() > .5 ? 200 : -200), target: best, life: 1 }); Kids.sfx.boing(); } }
+  if (cur === 0) sneeze(performance.now() / 1000);
+});
+cv.addEventListener('pointermove', e => {
+  if (cur !== 7 || !S.washing || !(e.buttons || e.pointerType === 'touch')) return;
+  const [x, y] = at(e);
+  S.washGerms.forEach(g => { if (Math.hypot(g.x * W - x, g.y * H - y) < 40) g.gone = Math.min(1, g.gone + .08); });
+  (S.bubbles = S.bubbles || []).push({ x: x + (rr() - .5) * 30, y: y + (rr() - .5) * 30, r: 4 + rr() * 10, l: 1 });
+});
+
+/* ---------- moving between chapters ---------- */
+let cur = 0;
+const seen = new Set();
+CH.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.e; b.title = c.n; b.addEventListener('click', () => go(i)); $('#chap').appendChild(b); });
+function go(i) {
+  cur = Math.max(0, Math.min(CH.length - 1, i)); seen.add(cur); Kids.sfx.whoosh(); const c = CH[cur];
+  $('#cName').textContent = `${c.e} ${c.n}`; $('#txt').textContent = c.t; $('#lesson').textContent = c.l;
+  [...$('#chap').children].forEach((b, k) => { b.classList.toggle('on', k === cur); b.classList.toggle('seen', seen.has(k)); });
+  $('#actions').innerHTML = ''; c.actions.forEach(([n, f]) => { const b = document.createElement('button'); b.className = 'btn orange'; b.textContent = n; b.addEventListener('click', () => f(b)); $('#actions').appendChild(b); });
+  $('#prev').disabled = cur === 0; $('#next').textContent = cur === CH.length - 1 ? '✅ When should I wash?' : 'Next ➡️';
+  $('#extra').innerHTML = cur === 7 ? `<div class="steps">${STEPS.map(([e, n]) => `<div><b>${e}</b>${n}</div>`).join('')}</div>` : '';
+  if (cur === 5) startBattle(); if (cur === 0) { S.covered = false; setTimeout(() => sneeze(performance.now() / 1000), 900); }
+  Kids.speak(Kids.forSpeech(`${c.n}. ${c.t}`), true, .9);
+  ch.check({ chap: cur, seen: seen.size });
+}
+$('#prev').addEventListener('click', () => go(cur - 1));
+$('#next').addEventListener('click', () => { if (cur < CH.length - 1) go(cur + 1); else whenQuiz(); });
+
+/* ---------- when should I wash my hands? ---------- */
+const WHEN = [['🍛', 'Before eating', true], ['🚽', 'After using the toilet', true], ['⚽', 'After playing outside', true], ['🤧', 'After sneezing or coughing', true], ['🐶', 'After touching a pet', true],
+  ['🍳', 'Before helping to cook', true], ['🚌', 'After coming home from school', true], ['📺', 'Before watching TV', false], ['🎨', 'Before drawing a picture', false], ['😴', 'Before sleeping (if hands are clean)', false]];
+function whenQuiz() {
+  $('#txt').textContent = 'Which of these are times when you MUST wash your hands? Tap each one!'; $('#lesson').textContent = '';
+  $('#extra').innerHTML = `<div class="when">${WHEN.map(([e, n], i) => `<button data-i="${i}"><span class="e">${e}</span>${n}</button>`).join('')}</div><div class="result" id="wRes"></div>`;
+  $('#extra').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    const [e, n, must] = WHEN[+b.dataset.i]; b.classList.add(must ? 'yes' : 'no'); S.when[n] = true;
+    $('#wRes').textContent = must ? `✅ Yes! Always wash: ${n.toLowerCase()}.` : `👍 Not a must, but clean hands are always nice!`; Kids.sfx[must ? 'yay' : 'pop']();
+    const all = WHEN.filter(w => w[2]).every(w => S.when[w[1]]); if (all && !S.whenDone) { S.whenDone = true; Kids.addStar(); Kids.confetti(); $('#wRes').textContent = `🏆 You know all the important times to wash, ${K}!`; ch.check({ when: true }); }
+  }));
+  Kids.speak('Which of these are times when you must wash your hands?', true);
+}
+function loop(now) { CH[cur].draw(now / 1000); requestAnimationFrame(loop); }
+const ch = Kids.challenges([
+  { ask: 'Make the sneeze, then cover it with an elbow 💪', hint: 'Tap "Cover with elbow", then "Make him sneeze".', ok: c => c.chap === 0 && S.covered && S.drops.length < 50, yay: 'The elbow blocks the germs!' },
+  { ask: 'See how germs multiply 📈', hint: 'Go to chapter 4 and press "Next round" a few times.', ok: c => c.gen >= 6, yay: 'From 1 to 64, so fast!' },
+  { ask: 'Win the big battle with white blood cells ⚔️', hint: 'Go to chapter 6 and tap every germ.', ok: c => c.won, yay: 'Your body\'s army wins!' },
+  { ask: 'Wash your hands for 20 seconds 🧼', hint: 'Go to chapter 8, press Start, and rub the hand.', ok: c => c.washed, yay: 'Squeaky clean!' },
+  { ask: 'Find all the times you must wash your hands ✅', hint: 'On chapter 8, press "When should I wash?"', ok: c => c.when, yay: 'A real Germ Defender!' },
+], { title: 'Germ Defender' });
+Kids.learn({
+  why: ['Germs are tiny living things (bacteria) or tiny bits (viruses) that can make us sick. They are far too small to see, but they are everywhere.',
+    'Soap is magic for germs: it breaks open their outer coat and lifts them off your skin, and water washes them away.'],
+  imagine: ['Imagine your hands have a glow-in-the-dark germ paint on them. Everything you touch gets a little glow… until you wash with soap!'],
+  wow: ['Washing hands with soap is one of the best ways to stay healthy, and it has saved crores of lives!', 'Most bacteria are friendly: the ones in your tummy help you digest food. We only want to stop the germs that make us sick.'],
+  talk: ['When did you wash your hands today?', 'How can you help a friend who is sneezing?', 'Teach your family the 8 handwashing steps!'],
+});
+go(0); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

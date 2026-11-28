@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journey Inside the Body</title>
+<link rel="stylesheet" href="../../shared/kids.css?v=6">
+<style>
+  body { background: linear-gradient(160deg, #3b0a1e 0%, #5c1a33 55%, #2b1d5c 100%); background-attachment: fixed; }
+  .logo h1 { color: #ffb3c7; } .logo small { color: #ffe0ea; } footer { color: #ffe0ea; }
+  #scene { width: 100%; display: block; border-radius: 22px; }
+  #map { width: 100%; max-width: 240px; display: block; margin: 0 auto; }
+  .stops { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  .stops button { border: none; border-radius: 999px; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; padding: 4px 10px; cursor: pointer; }
+  .stops button.on { background: #ffb3c7; transform: scale(1.15); } .stops button.seen { box-shadow: 0 0 0 2px #06d6a0 inset; }
+  .stop-name { font-size: 28px; font-weight: 700; color: #ffb3c7; text-align: center; margin-top: 6px; }
+  .txt { font-size: 19px; line-height: 1.5; } .fact { margin-top: 8px; background: #ffe1ec; border-radius: 14px; padding: 8px 12px; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="big">🚤</span>
+    <div><h1>Journey Inside the Body</h1><small>Shrink down and ride a tiny submarine through the body, <b data-kid-name>Kavikuyil</b>!</small></div>
+  </div>
+  <div class="badges" data-kids-badges data-home="../../index.html"></div>
+</header>
+
+<main class="split">
+  <div>
+    <section class="card space-card" style="background:#1a0610">
+      <canvas id="scene"></canvas>
+      <div class="stop-name" id="sName"></div>
+      <div class="stops" id="stops"></div>
+      <div class="row">
+        <button class="btn" id="prev">⬅️ Back</button>
+        <button class="btn big green" id="next">Next stop ➡️</button>
+      </div>
+    </section>
+  </div>
+  <div>
+    <section class="card"><canvas id="map" width="240" height="420"></canvas></section>
+    <section class="card"><div class="txt" id="sTxt"></div><div class="fact" id="sFact"></div></section>
+    <section class="card" data-kuyil></section>
+  </div>
+</main>
+
+<section data-learn></section>
+<footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · Earth &amp; Sky 🌍</footer>
+
+<script src="../../shared/kids.js?v=6"></script>
+<script src="../../shared/zoomer.js?v=6"></script>
+<script>
+const $ = s => document.querySelector(s);
+const K = Kids.name, { rng, glow } = Kids.zoomer;
+const TAU = Math.PI * 2;
+const cv = $('#scene'), ctx = cv.getContext('2d');
+let W = 800, H = 520;
+function size() { const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth || 800; H = Math.round(W * .62); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+size(); addEventListener('resize', size);
+const label = (text, x, y, size = 16, color = '#fff') => { ctx.font = `700 ${size}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y); };
+// the little submarine
+function sub(x, y, s, t, a = 0) {
+  ctx.save(); ctx.translate(x, y + Math.sin(t * 3) * 4); ctx.rotate(a); ctx.scale(s, s);
+  glow(ctx, 0, 0, 60, 'rgba(255,255,200,.25)');
+  ctx.fillStyle = '#ffd166'; ctx.beginPath(); ctx.ellipse(0, 0, 40, 20, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#b8860b'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#ffd166'; ctx.fillRect(-8, -30, 16, 12); ctx.fillStyle = '#9fd3ff'; ctx.beginPath(); ctx.arc(14, -2, 8, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#ef476f'; ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(-54, -10); ctx.lineTo(-54, 10); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(-60 - ((t * 60 + i * 15) % 60), Math.sin(t * 5 + i) * 6, 3 - i * .5, 0, TAU); ctx.fill(); }
+  ctx.font = '14px system-ui'; ctx.textAlign = 'center'; ctx.fillText(Kids.profile.emoji, 14, -1);
+  ctx.restore();
+}
+const R = rng(12);
+const FOOD = Array.from({ length: 14 }, () => [R() * TAU, R(), R()]);
+const VILLI = Array.from({ length: 22 }, (_, i) => i);
+const RBC = Array.from({ length: 40 }, () => [R(), R(), R() * TAU, R()]);
+const NEURONS = Array.from({ length: 14 }, () => [R() * .8 + .1, R() * .7 + .15]);
+const LINKS = []; NEURONS.forEach((n, i) => NEURONS.forEach((m, j) => { if (j > i && Math.hypot(n[0] - m[0], n[1] - m[1]) < .32) LINKS.push([i, j, R() * 5]); }));
+const ALV = Array.from({ length: 16 }, (_, i) => [.12 + (i % 4) * .19 + (Math.floor(i / 4) % 2) * .08, .22 + Math.floor(i / 4) * .17]);
+
+/* ---------- the stops ---------- */
+const STOPS = [
+  { e: '👄', n: 'The Mouth', map: [120, 62], t: 'We shrink down and sail into the mouth! Teeth chop the food into small pieces, and saliva (spit) makes it soft and starts to digest it. Chew well!', f: 'Your mouth makes about 1 litre of saliva every day!',
+    draw(t) {
+      const g = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * .6); g.addColorStop(0, '#d94c6a'); g.addColorStop(1, '#5c0f24'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const bite = (Math.sin(t * 3) + 1) / 2 * H * .08;
+      ctx.fillStyle = '#fff8ee';
+      for (let i = 0; i < 9; i++) { const x = W * .08 + i * W * .105; ctx.beginPath(); ctx.roundRect(x, -10, W * .09, H * .2 + bite, 18); ctx.fill(); ctx.beginPath(); ctx.roundRect(x, H * .8 - bite, W * .09, H * .3, 18); ctx.fill(); }
+      ctx.fillStyle = '#f07c95'; ctx.beginPath(); ctx.ellipse(W / 2, H * .82, W * .32, H * .14, 0, Math.PI, TAU); ctx.fill();
+      FOOD.forEach(([a, d, k], i) => { const x = W / 2 + Math.cos(a + t * .3) * W * .25 * d, y = H / 2 + Math.sin(a + t * .4) * H * .18 * d; ctx.fillStyle = ['#ffd166', '#f4a261', '#8ac926'][i % 3]; ctx.beginPath(); ctx.arc(x, y, 6 + k * 8, 0, TAU); ctx.fill(); });
+      ctx.fillStyle = 'rgba(200,230,255,.35)'; for (let i = 0; i < 20; i++) { ctx.beginPath(); ctx.arc((i * 97 + t * 30) % W, (i * 53) % H, 4, 0, TAU); ctx.fill(); }
+      sub(W * .3, H * .5, 1, t); label('teeth', W * .9, H * .25); label('tongue', W / 2, H * .9, 16, '#ffe0ea'); label('saliva bubbles', W * .78, H * .55, 14, '#d6ecff');
+    } },
+  { e: '🌀', n: 'The Food Pipe', map: [120, 120], t: 'Gulp! The food slides down a long tube called the oesophagus (food pipe). Its walls squeeze in waves to push the food down, even if you were upside down!', f: 'It takes about 7 seconds for food to slide down to your stomach.',
+    draw(t) {
+      ctx.fillStyle = '#3d0b1a'; ctx.fillRect(0, 0, W, H);
+      for (let x = 0; x <= W; x += 6) { const sq = Math.max(0, Math.sin((x / W) * 6 - t * 3)) * H * .14, top = H * .18 + sq, bot = H * .82 - sq;
+        ctx.fillStyle = '#c0395a'; ctx.fillRect(x, 0, 6, top); ctx.fillRect(x, bot, 6, H - bot);
+        ctx.fillStyle = 'rgba(255,170,190,.5)'; ctx.fillRect(x, top - 6, 6, 6); ctx.fillRect(x, bot, 6, 6); }
+      const p = ((t * .12) % 1);
+      ctx.fillStyle = '#f4a261'; ctx.beginPath(); ctx.ellipse(W * (.1 + p * .8), H / 2, 30, 22, 0, 0, TAU); ctx.fill();
+      sub(W * (.1 + ((t * .12 + .2) % 1) * .8), H / 2, .8, t);
+      label('squeeze! squeeze! (muscle waves)', W / 2, H * .1, 16, '#ffe0ea');
+    } },
+  { e: '🫃', n: 'The Stomach', map: [132, 175], t: 'Welcome to the stomach, a stretchy bag that churns and mixes the food with strong juices called acid. It turns the food into a thick soup!', f: 'The stomach lining makes a new coat of slime every few days, so the acid does not hurt it.',
+    draw(t) {
+      const g = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * .55); g.addColorStop(0, '#f28aa0'); g.addColorStop(1, '#6b1530'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.beginPath(); ctx.ellipse(W / 2, H / 2, W * .42 + Math.sin(t * 2) * 10, H * .38 + Math.cos(t * 2) * 10, Math.sin(t) * .05, 0, TAU); ctx.clip();
+      const sg = ctx.createLinearGradient(0, H * .3, 0, H); sg.addColorStop(0, '#e9c46a'); sg.addColorStop(1, '#bc8a2c'); ctx.fillStyle = sg;
+      ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 10) ctx.lineTo(x, H * .5 + Math.sin(x / 60 + t * 2) * 18); ctx.lineTo(W, H); ctx.fill();
+      ctx.fillStyle = 'rgba(200,255,120,.6)'; for (let i = 0; i < 30; i++) { const x = (i * 71) % W, y = H - ((t * 40 + i * 37) % (H * .5)); ctx.beginPath(); ctx.arc(x, y, 3 + (i % 4), 0, TAU); ctx.fill(); }
+      ctx.restore();
+      ctx.strokeStyle = '#8c1d3c'; ctx.lineWidth = 14; ctx.beginPath(); ctx.ellipse(W / 2, H / 2, W * .42 + Math.sin(t * 2) * 10, H * .38 + Math.cos(t * 2) * 10, Math.sin(t) * .05, 0, TAU); ctx.stroke();
+      sub(W * .45, H * .3, .9, t, Math.sin(t) * .2); label('acid bubbles 🫧', W * .75, H * .3, 16); label('food soup', W * .5, H * .78, 16, '#5c3b00');
+    } },
+  { e: '🌿', n: 'The Small Intestine', map: [120, 235], t: 'Now a very long, twisty tube: the small intestine. Its walls are covered in tiny finger-like bumps called villi. They soak up the good stuff from the food and pass it into the blood!', f: 'Stretched out, your small intestine would be about as long as a bus (6 to 7 metres)!',
+    draw(t) {
+      ctx.fillStyle = '#4a1022'; ctx.fillRect(0, 0, W, H);
+      const draw = (base, dir) => VILLI.forEach(i => { const x = i / VILLI.length * W + 18, sw = Math.sin(t * 2 + i) * 8, h = H * .22;
+        const g = ctx.createLinearGradient(x, base, x, base + dir * h); g.addColorStop(0, '#d9607c'); g.addColorStop(1, '#ffb3c4'); ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(x - 14, base); ctx.quadraticCurveTo(x + sw, base + dir * h * 1.2, x + 14, base); ctx.fill(); });
+      draw(0, 1); draw(H, -1);
+      for (let i = 0; i < 26; i++) { const x = (i * 53 + t * 50) % W, y = H / 2 + Math.sin(i + t) * H * .15; ctx.fillStyle = ['#ffd166', '#06d6a0', '#9fd3ff'][i % 3]; ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU); ctx.fill();
+        if (i % 5 === 0) { const yy = H * .2 + ((t * 30 + i * 20) % (H * .1)); ctx.beginPath(); ctx.arc(x, H / 2 - (H / 2 - yy), 4, 0, TAU); ctx.fill(); } }
+      sub(W * .5, H / 2, .9, t); label('villi soak up food for your body', W / 2, H * .5 + 60, 16, '#ffe0ea');
+    } },
+  { e: '🩸', n: 'The Bloodstream', map: [70, 260], t: 'We squeeze into a blood vessel and zoom along with the red blood cells! They carry oxygen and food to every part of your body. Whoosh!', f: 'Your blood vessels, laid end to end, could go around the Earth more than twice!',
+    draw(t) {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#5a0012'); g.addColorStop(.5, '#a3112b'); g.addColorStop(1, '#5a0012'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#7a0a20'; ctx.fillRect(0, 0, W, H * .1); ctx.fillRect(0, H * .9, W, H * .1);
+      RBC.forEach(([x0, y0, a, k], i) => { const x = ((x0 * W + t * (120 + k * 80)) % (W + 80)) - 40, y = H * .15 + y0 * H * .7, s = 18 + k * 8;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a + t * k); ctx.scale(1, .55 + .45 * Math.abs(Math.sin(t + a)));
+        const cg = ctx.createRadialGradient(0, 0, s * .2, 0, 0, s); cg.addColorStop(0, '#c81d3a'); cg.addColorStop(.6, '#e63950'); cg.addColorStop(1, '#ff6b81'); ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, s, 0, TAU); ctx.fill(); ctx.restore(); });
+      const wx = ((t * 70) % (W + 200)) - 100; ctx.fillStyle = 'rgba(240,240,255,.9)'; ctx.beginPath(); ctx.arc(wx, H * .3, 28, 0, TAU); ctx.fill(); ctx.fillStyle = '#7b3f9c'; ctx.beginPath(); ctx.arc(wx + 6, H * .3, 12, 0, TAU); ctx.fill();
+      label('white blood cell (a germ fighter!)', wx, H * .3 - 42, 13, '#e6d6ff');
+      sub(W * .5, H * .6, .9, t); label('red blood cells', W * .2, H * .82, 15);
+    } },
+  { e: '❤️', n: 'The Heart', map: [132, 140], t: 'Thump-thump! We are inside the HEART, a strong muscle pump with 4 rooms. It squeezes about 100 times a minute to push blood all around your body. Little doors called valves stop the blood going backwards.', f: 'Your heart beats about 1 lakh times a day, without ever taking a rest!',
+    draw(t) {
+      ctx.fillStyle = '#2a0610'; ctx.fillRect(0, 0, W, H);
+      const beat = Math.pow(Math.max(0, Math.sin(t * 6)), 8), s = 1 + beat * .07;
+      ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(s, s);
+      glow(ctx, 0, 0, W * .4, `rgba(255,60,90,${.2 + beat * .3})`);
+      const hg = ctx.createRadialGradient(-40, -40, 20, 0, 0, W * .3); hg.addColorStop(0, '#ff6b81'); hg.addColorStop(1, '#8a0f2b'); ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.moveTo(0, H * .35); ctx.bezierCurveTo(-W * .38, H * .05, -W * .3, -H * .4, 0, -H * .15); ctx.bezierCurveTo(W * .3, -H * .4, W * .38, H * .05, 0, H * .35); ctx.fill();
+      ctx.strokeStyle = 'rgba(60,0,20,.6)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, -H * .14); ctx.lineTo(0, H * .3); ctx.moveTo(-W * .22, 0); ctx.lineTo(W * .22, 0); ctx.stroke();
+      [['right side: blue blood to the lungs', -W * .14, '#6fa8ff'], ['left side: red blood to the body', W * .14, '#ff9aa8']].forEach(([n, x, c]) => { ctx.fillStyle = c; for (let i = 0; i < 6; i++) { const a = t * 3 + i; ctx.beginPath(); ctx.arc(x + Math.cos(a) * 30, H * .08 + Math.sin(a) * 40, 7, 0, TAU); ctx.fill(); } });
+      ctx.restore();
+      label('right side', W * .36, H * .9, 15, '#9fc3ff'); label('left side', W * .64, H * .9, 15, '#ffb3c0'); label(beat > .5 ? 'THUMP!' : '', W / 2, H * .1, 30, '#ffd166');
+      sub(W * .2, H * .25, .7, t);
+    } },
+  { e: '🫁', n: 'The Lungs', map: [100, 135], t: 'Breathe in! The lungs are like two spongy trees full of tiny balloons called alveoli. Oxygen from the air jumps into the blood, and the used-up air (carbon dioxide) jumps out so you can breathe it away.', f: 'Your lungs have about 30 crore tiny air balloons!',
+    draw(t) {
+      ctx.fillStyle = '#1d0a18'; ctx.fillRect(0, 0, W, H);
+      const br = (Math.sin(t * 1.2) + 1) / 2;
+      ALV.forEach(([x, y], i) => { const r = (28 + br * 14) * (W / 800);
+        const g = ctx.createRadialGradient(x * W - r * .3, y * H - r * .3, 2, x * W, y * H, r); g.addColorStop(0, '#ffd1dc'); g.addColorStop(1, '#d9607c'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x * W, y * H, r, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x * W, y * H, r + 4, 0, Math.PI); ctx.stroke();
+        const p = (t * .8 + i * .3) % 1; ctx.fillStyle = '#9fd3ff'; ctx.beginPath(); ctx.arc(x * W + (p - .5) * r * 1.4, y * H - r * .2, 4, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#c9c9c9'; ctx.beginPath(); ctx.arc(x * W - (p - .5) * r * 1.4, y * H + r * .3, 4, 0, TAU); ctx.fill(); });
+      label(br > .5 ? 'breathe IN… 🌬️' : 'breathe OUT… 😮‍💨', W / 2, H * .08, 22, '#ffd166');
+      label('blue dots: oxygen in · grey dots: carbon dioxide out', W / 2, H * .94, 14, '#e0e8ff');
+      sub(W * .85, H * .5, .7, t);
+    } },
+  { e: '🧠', n: 'The Brain', map: [120, 22], t: `Last stop: the BRAIN, the boss of the body! Crores of nerve cells (neurons) send tiny electric messages to each other, faster than a racing car. Right now, ${K}'s brain is thinking about this journey!`, f: 'Your brain has about 8,600 crore neurons, and it uses about 1/5 of all your energy.',
+    draw(t) {
+      ctx.fillStyle = '#0b0620'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(160,120,255,.35)'; ctx.lineWidth = 3;
+      LINKS.forEach(([i, j]) => { const a = NEURONS[i], b = NEURONS[j]; ctx.beginPath(); ctx.moveTo(a[0] * W, a[1] * H); ctx.lineTo(b[0] * W, b[1] * H); ctx.stroke(); });
+      LINKS.forEach(([i, j, p]) => { const a = NEURONS[i], b = NEURONS[j], f = (t * .7 + p) % 1; glow(ctx, a[0] * W + (b[0] - a[0]) * W * f, a[1] * H + (b[1] - a[1]) * H * f, 14, 'rgba(255,240,120,.9)'); });
+      NEURONS.forEach(([x, y], i) => { glow(ctx, x * W, y * H, 30, `rgba(180,140,255,${.4 + .3 * Math.sin(t * 3 + i)})`); ctx.fillStyle = '#c9b6ff'; ctx.beginPath(); ctx.arc(x * W, y * H, 12, 0, TAU); ctx.fill(); });
+      label('zap! a message is zooming along', W / 2, H * .92, 16, '#ffe680');
+      sub(W * .12, H * .15, .6, t);
+    } },
+];
+
+/* ---------- the body map: where are we? ---------- */
+const mc = $('#map'), mx = mc.getContext('2d');
+function drawMap(i, t) {
+  mx.clearRect(0, 0, 240, 420);
+  mx.fillStyle = '#ffe0d0'; mx.strokeStyle = '#d99a7a'; mx.lineWidth = 3;
+  mx.beginPath(); mx.arc(120, 40, 32, 0, TAU); mx.fill(); mx.stroke();
+  mx.beginPath(); mx.roundRect(70, 76, 100, 190, 30); mx.fill(); mx.stroke();
+  mx.beginPath(); mx.roundRect(40, 84, 24, 160, 12); mx.roundRect(176, 84, 24, 160, 12); mx.roundRect(76, 262, 36, 150, 14); mx.roundRect(128, 262, 36, 150, 14); mx.fill(); mx.stroke();
+  mx.fillStyle = '#c9b6ff'; mx.beginPath(); mx.ellipse(120, 30, 22, 14, 0, 0, TAU); mx.fill();
+  mx.fillStyle = '#ffb3c4'; mx.beginPath(); mx.ellipse(100, 135, 16, 28, 0, 0, TAU); mx.ellipse(140, 135, 16, 28, 0, 0, TAU); mx.fill();
+  mx.fillStyle = '#e63950'; mx.beginPath(); mx.arc(130, 145, 9, 0, TAU); mx.fill();
+  mx.fillStyle = '#f4a261'; mx.beginPath(); mx.ellipse(132, 180, 18, 12, -.3, 0, TAU); mx.fill();
+  mx.strokeStyle = '#e9a0b5'; mx.lineWidth = 7; mx.beginPath(); mx.moveTo(95, 210); for (let k = 0; k < 6; k++) mx.lineTo(95 + (k % 2) * 50, 210 + k * 9); mx.stroke();
+  mx.strokeStyle = 'rgba(255,209,102,.9)'; mx.lineWidth = 2; mx.setLineDash([4, 5]); mx.beginPath(); STOPS.forEach((s, k) => k ? mx.lineTo(...s.map) : mx.moveTo(...s.map)); mx.stroke(); mx.setLineDash([]);
+  STOPS.forEach((s, k) => { mx.fillStyle = k === i ? '#ffd166' : seen.has(k) ? '#06d6a0' : '#fff'; mx.beginPath(); mx.arc(...s.map, k === i ? 8 + Math.sin(t * 5) * 2 : 5, 0, TAU); mx.fill(); mx.strokeStyle = '#333'; mx.lineWidth = 1; mx.stroke(); });
+}
+let cur = 0, fade = 1;
+const seen = new Set([0]);
+function go(i) {
+  cur = Math.max(0, Math.min(STOPS.length - 1, i)); fade = 0; seen.add(cur); Kids.sfx.whoosh();
+  const s = STOPS[cur];
+  $('#sName').textContent = `${s.e} ${s.n}`; $('#sTxt').textContent = s.t; $('#sFact').textContent = '🤩 ' + s.f;
+  [...$('#stops').children].forEach((b, k) => { b.classList.toggle('on', k === cur); b.classList.toggle('seen', seen.has(k)); });
+  $('#prev').disabled = cur === 0; $('#next').textContent = cur === STOPS.length - 1 ? '🏁 Finish the journey' : 'Next stop ➡️';
+  Kids.speak(Kids.forSpeech(`${s.n}. ${s.t}`), true, .9);
+  ch.check({ stop: cur, seen: seen.size });
+}
+STOPS.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.e; b.title = s.n; b.addEventListener('click', () => go(i)); $('#stops').appendChild(b); });
+$('#prev').addEventListener('click', () => go(cur - 1));
+$('#next').addEventListener('click', () => {
+  if (cur < STOPS.length - 1) { go(cur + 1); return; }
+  if (!Kids.store.get('bodyjourney.done', false)) { Kids.store.set('bodyjourney.done', true); Kids.addStar(); Kids.addStar(); }
+  Kids.confetti(); Kids.sfx.yay(); Kids.banner(`🚤 Journey complete, ${K}!`); ch.check({ finished: true });
+});
+function loop(now) {
+  const t = now / 1000; fade = Math.min(1, fade + .04);
+  ctx.save(); ctx.globalAlpha = 1; STOPS[cur].draw(t); ctx.restore();
+  if (fade < 1) { ctx.fillStyle = `rgba(255,255,255,${1 - fade})`; ctx.fillRect(0, 0, W, H); }
+  drawMap(cur, t);
+  requestAnimationFrame(loop);
+}
+const ch = Kids.challenges([
+  { ask: 'Ride from the mouth down to the stomach 🫃', hint: 'Press Next stop twice.', ok: c => c.stop === 2, yay: 'Churn, churn! The stomach makes food soup.' },
+  { ask: 'Find the stop where food goes into the blood 🌿', hint: 'It has tiny finger-like villi.', ok: c => c.stop === 3, yay: 'The small intestine soaks up the good stuff!' },
+  { ask: 'Visit the heart ❤️', hint: 'Tap the ❤️ button.', ok: c => c.stop === 5, yay: 'Thump-thump! A pump that never rests.' },
+  { ask: 'Finish the whole journey 🏁', hint: 'Visit every stop, then press Finish.', ok: c => c.finished, yay: 'What a trip through the amazing human body!' },
+], { title: 'Body Explorer' });
+Kids.learn({
+  why: ['Your body is like a busy city. Each part has a job, and they all work together: the mouth and stomach break down food, the blood carries it, the heart pumps, the lungs breathe and the brain is the boss.',
+    'Food gives your body energy and building blocks. Oxygen from the air helps your cells use that energy.'],
+  imagine: ['Imagine you are a tiny piece of dosa. Chomp! Splash into the stomach soup… squeeze through the long intestine… and then you become energy for running and playing!'],
+  wow: ['You are never really still: right now your heart is beating, your lungs are breathing and your brain is sending millions of messages!', 'It takes about a day or more for food to travel all the way through the body.'],
+  talk: ['Which stop did you like best?', 'Why is it important to chew your food well?', 'What could you do today to keep your heart and lungs strong? (Hint: run and play!)'],
+});
+go(0); requestAnimationFrame(loop);
+</script>
+</body>
+</html>

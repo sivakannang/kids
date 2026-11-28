@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sun's Journey</title>
+<link rel="stylesheet" href="../../shared/kids.css?v=6">
+<style>
+  body { background: linear-gradient(160deg, #0b1033 0%, #1d1450 60%, #2b1d5c 100%); background-attachment: fixed; }
+  .logo h1 { color: #ffd166; } .logo small { color: #cfd8ff; } footer { color: #cfd8ff; }
+  .tab { background: rgba(255,255,255,.15); color: #fff; } .tab.active { background: #fff; }
+  #sky { width: 100%; display: block; border-radius: 22px; }
+  .ctl { display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 10px; color: #cfd8ff; font-size: 16px; }
+  .ctl input { width: 200px; accent-color: #ffd166; }
+  .counter { text-align: center; color: #ffd166; font-size: 22px; font-weight: 700; margin-top: 6px; min-height: 30px; }
+  .txt { font-size: 19px; line-height: 1.5; } .fact { margin-top: 8px; background: #fff3c4; border-radius: 14px; padding: 8px 12px; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="big">☀️</span>
+    <div><h1>The Sun's Journey</h1><small>How the Sun spins, and how the planets follow it through space, <b data-kid-name>Kavikuyil</b></small></div>
+  </div>
+  <div class="badges" data-kids-badges data-home="../../index.html"></div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="orbits">🪐 Planets go round</button>
+  <button class="tab" data-tab="spin">🌞 The Sun spins</button>
+  <button class="tab" data-tab="helix">🌀 Racing through space</button>
+  <button class="tab" data-tab="galaxy">🌌 Round the galaxy</button>
+</nav>
+
+<main class="split">
+  <div>
+    <section class="card space-card">
+      <canvas id="sky"></canvas>
+      <div class="counter" id="counter"></div>
+      <div class="ctl">
+        <label>🐢 Speed 🐇 <input type="range" id="speed" min="1" max="100" value="30"></label>
+        <button class="btn" id="pause">⏸️ Pause</button>
+        <label id="camWrap" hidden>🎥 Turn the camera <input type="range" id="cam" min="0" max="360" value="40"></label>
+      </div>
+    </section>
+  </div>
+  <div>
+    <section class="card"><div class="txt" id="txt"></div><div class="fact" id="fact"></div></section>
+    <section class="card" data-kuyil></section>
+  </div>
+</main>
+
+<section data-learn></section>
+<footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · Space 🚀</footer>
+
+<script src="../../shared/kids.js?v=6"></script>
+<script src="../../shared/zoomer.js?v=6"></script>
+<script>
+const $ = s => document.querySelector(s);
+const K = Kids.name, { rng, glow, stars, drawStars } = Kids.zoomer;
+const TAU = Math.PI * 2;
+const cv = $('#sky'), ctx = cv.getContext('2d');
+let W = 800, H = 560;
+function size() { const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth || 800; H = Math.round(W * .68); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+size(); addEventListener('resize', size);
+const label = (text, x, y, size = 13, color = '#dfe4ff') => { ctx.font = `700 ${size}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y); };
+const BG = stars(rng(3), 300, 1.6);
+// [name, orbit (squeezed so they fit), size, colour, Earth-days to go round once]
+const P = [['Mercury', .12, 3, '#b8a99a', 88], ['Venus', .19, 5, '#e8c16a', 225], ['Earth', .27, 5.5, '#3a8ee6', 365.25], ['Mars', .35, 4.5, '#d0542b', 687],
+  ['Jupiter', .52, 12, '#d8a86a', 4333], ['Saturn', .67, 10, '#e3c78b', 10759], ['Uranus', .81, 7.5, '#8fe3e8', 30687], ['Neptune', .94, 7.5, '#3d5ee0', 60190]];
+let mode = 'orbits', days = 0, paused = false, last = 0;
+const speed = () => Math.pow(+$('#speed').value / 100, 2.2);
+function planet(x, y, s, c, name, show = true) {
+  glow(ctx, x, y, s * 2.6, c + '77');
+  const g = ctx.createRadialGradient(x - s * .35, y - s * .35, 0, x, y, s); g.addColorStop(0, '#fff'); g.addColorStop(.3, c); g.addColorStop(1, '#0a0a12');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fill();
+  if (name === 'Saturn') { ctx.strokeStyle = 'rgba(230,210,160,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x, y, s * 2, s * .7, -.4, 0, TAU); ctx.stroke(); }
+  if (show) label(name, x, y - s - 11, 12, name === 'Earth' ? '#9fd3ff' : '#dfe4ff');
+}
+function sun(x, y, r, t) {
+  glow(ctx, x, y, r * 4, 'rgba(255,150,30,.35)'); glow(ctx, x, y, r * 2, 'rgba(255,210,90,.7)');
+  const g = ctx.createRadialGradient(x - r * .3, y - r * .3, r * .1, x, y, r); g.addColorStop(0, '#fffbe0'); g.addColorStop(.6, '#ffd24a'); g.addColorStop(1, '#ff8c1a');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+
+/* ---------- 1. planets go round the Sun ---------- */
+function drawOrbits(t) {
+  const R = Math.min(W, H) * .47, cx = W / 2, cy = H / 2;
+  ctx.strokeStyle = 'rgba(170,190,255,.2)'; ctx.lineWidth = 1;
+  P.forEach(([, o]) => { ctx.beginPath(); ctx.ellipse(cx, cy, o * R, o * R * .92, 0, 0, TAU); ctx.stroke(); });
+  sun(cx, cy, R * .07, t);
+  P.forEach(([n, o, s, c, d]) => { const a = days / d * TAU; planet(cx + Math.cos(a) * o * R, cy - Math.sin(a) * o * R * .92, s, c, n); });
+  $('#counter').textContent = `🌍 ${(days / 365.25).toFixed(1)} Earth years have passed`;
+  ch.check({ years: days / 365.25 });
+}
+/* ---------- 2. the Sun spins ---------- */
+const SPOTS = Array.from({ length: 14 }, (_, i) => { const r = rng(40 + i); return [(r() - .5) * 1.3, r() * TAU, r() * .5 + .5]; });
+function drawSpin(t) {
+  const cx = W / 2, cy = H / 2, r = Math.min(W, H) * .36;
+  glow(ctx, cx, cy, r * 1.8, 'rgba(255,140,30,.35)');
+  for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + Math.sin(t * .5 + i) * .05, l = r * (1.08 + .1 * Math.sin(t * 2 + i * 3)); ctx.strokeStyle = 'rgba(255,170,60,.35)'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); ctx.stroke(); }
+  sun(cx, cy, r, t);
+  // sunspots ride round: faster at the equator (about 25 days) than near the poles (about 35 days)
+  SPOTS.forEach(([lat, p, s]) => { const period = 25 + 10 * Math.pow(Math.abs(lat) / .65, 2), lon = (days / period * TAU + p) % TAU;
+    if (Math.cos(lon) < 0) return; const x = cx + Math.sin(lon) * r * Math.cos(lat * 1.1), y = cy - Math.sin(lat * 1.1) * r, sz = r * .05 * s * Math.cos(lon);
+    ctx.fillStyle = 'rgba(90,30,0,.85)'; ctx.beginPath(); ctx.ellipse(x, y, sz, sz * .8, 0, 0, TAU); ctx.fill(); ctx.fillStyle = 'rgba(160,60,10,.6)'; ctx.beginPath(); ctx.ellipse(x, y, sz * 1.7, sz * 1.3, 0, 0, TAU); ctx.fill(); });
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.setLineDash([5, 6]); ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.stroke(); ctx.setLineDash([]);
+  label('equator: one spin in about 25 days', cx, cy + 18, 14, '#fff'); label('near the poles: about 35 days', cx, cy - r * .82, 13, '#fff');
+  label('⟳ the Sun spins this way', cx, cy + r + 26, 15, '#ffd166');
+  $('#counter').textContent = `☀️ ${Math.floor(days)} days · the equator has spun ${(days / 25).toFixed(1)} times`;
+  ch.check({ spin: days / 25 });
+}
+/* ---------- 3. the Solar System races through space (a spiral, or helix) ---------- */
+const trails = P.slice(0, 6).map(() => []);
+const tilt = 60 * Math.PI / 180;                    // the planets' plane is tilted about 60° to the way the Sun is moving
+const e1 = [0, 1, 0], e2 = [-Math.cos(tilt), 0, Math.sin(tilt)];
+const vSun = .55;                                    // slowed down so the spirals are easy to see
+function proj([x, y, z], sunX) {
+  const yaw = +$('#cam').value * Math.PI / 180, pitch = .35;
+  let X = x - sunX, Y = y, Z = z;
+  [X, Z] = [X * Math.cos(yaw) - Z * Math.sin(yaw), X * Math.sin(yaw) + Z * Math.cos(yaw)];
+  [Y, Z] = [Y * Math.cos(pitch) - Z * Math.sin(pitch), Y * Math.sin(pitch) + Z * Math.cos(pitch)];
+  const f = 3 / (3 + Z), S = Math.min(W, H) * .55;
+  return [W * .62 + X * S * f, H / 2 - Y * S * f, f];
+}
+function drawHelix(t) {
+  const yrs = days / 365.25, sx = yrs * vSun;
+  // the Sun's path
+  ctx.strokeStyle = 'rgba(255,210,100,.35)'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]); ctx.beginPath();
+  for (let k = -40; k <= 2; k++) { const [x, y] = proj([sx + k * .1, 0, 0], sx); k === -40 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); ctx.setLineDash([]);
+  P.slice(0, 6).forEach(([n, o, s, c, d], i) => {
+    const a = days / d * TAU, r = o * .55, pos = [sx + r * (Math.cos(a) * e1[0] + Math.sin(a) * e2[0]), r * (Math.cos(a) * e1[1] + Math.sin(a) * e2[1]), r * (Math.cos(a) * e1[2] + Math.sin(a) * e2[2])];
+    const tr = trails[i]; if (!tr.length || Math.hypot(pos[0] - tr[tr.length - 1][0], pos[2] - tr[tr.length - 1][2], pos[1] - tr[tr.length - 1][1]) > .004) tr.push(pos); while (tr.length > 600) tr.shift();
+    ctx.lineWidth = 2;
+    for (let k = 1; k < tr.length; k++) { const [x1, y1] = proj(tr[k - 1], sx), [x2, y2] = proj(tr[k], sx); ctx.strokeStyle = c; ctx.globalAlpha = k / tr.length * .9; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+    ctx.globalAlpha = 1; const [px, py, f] = proj(pos, sx); planet(px, py, s * .8 * f, c, n, i < 4 || i === 4);
+  });
+  const [ux, uy] = proj([sx, 0, 0], sx); sun(ux, uy, 16, t);
+  label('the Sun is zooming this way ➜', ux + 60, uy - 50, 14, '#ffd166');
+  $('#counter').textContent = `🚀 ${yrs.toFixed(1)} years: the Solar System has travelled about ${Math.round(yrs * 725).toLocaleString('en-IN')} crore km!`;
+  ch.check({ helix: yrs });
+}
+/* ---------- 4. round and round the Milky Way ---------- */
+const r9 = rng(99), MW = [];
+for (let i = 0; i < 3500; i++) { const arm = i % 4, tt = Math.pow(r9(), .8), a = arm * TAU / 4 + tt * 4.2 + (r9() - .5) * .45, d = .08 + tt * .9; MW.push([Math.cos(a) * d, Math.sin(a) * d, ['#cfe3ff', '#ffffff', '#ffd6f0', '#bcd4ff'][i % 4]]); }
+for (let i = 0; i < 1200; i++) { const a = r9() * TAU, d = Math.pow(r9(), 2) * .22; MW.push([Math.cos(a) * d, Math.sin(a) * d * .8, '#ffe7b0']); }
+const EVENTS = [[0, 'Now: you are here! 👧'], [.25, '6 crore years ago: the dinosaurs had just disappeared 🦖'], [.6, '14 crore years ago: dinosaurs ruled the Earth'], [.95, '23 crore years ago: the very first dinosaurs! We are back where we started.']];
+let galaxyYears = 0;   // in crores of years
+function drawGalaxy(t) {
+  const R = Math.min(W, H) * .46, cx = W / 2, cy = H / 2, rot = -galaxyYears / 23 * TAU;
+  glow(ctx, cx, cy, R * 1.1, 'rgba(120,140,255,.18)'); glow(ctx, cx, cy, R * .35, 'rgba(255,220,150,.5)');
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot * .9); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .55;
+  for (const [x, y, c] of MW) { ctx.fillStyle = c; ctx.fillRect(x * R, y * R, 1, 1); }
+  ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  glow(ctx, cx, cy, R * .08, 'rgba(255,250,220,.95)');
+  ctx.strokeStyle = 'rgba(255,209,102,.5)'; ctx.setLineDash([5, 7]); ctx.beginPath(); ctx.arc(cx, cy, R * .55, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+  const a = Math.PI * .25 + rot, x = cx + Math.cos(a) * R * .55, y = cy + Math.sin(a) * R * .55;
+  glow(ctx, x, y, 18, 'rgba(255,200,80,.95)'); label('the Sun', x, y - 20, 14, '#ffd166');
+  const frac = (galaxyYears / 23) % 1, ev = EVENTS.filter(([f]) => f <= frac).pop();
+  $('#counter').textContent = `🌀 ${galaxyYears.toFixed(1)} crore years · ${ev[1]}`;
+  ch.check({ galaxy: galaxyYears });
+}
+
+const TXT = {
+  orbits: ['All 8 planets go round and round the Sun, like runners on a track. The Sun\'s pull (gravity) holds them in their paths. The closer a planet is, the faster it goes: Mercury zips round in 88 days, but Neptune takes 165 years!', 'One trip of the Earth round the Sun = one year. That is why you have a birthday every year! 🎂'],
+  spin: ['The Sun spins too! But it is a giant ball of hot gas, not a solid ball, so its middle (equator) spins faster than the top and bottom. The dark dots are sunspots: cooler patches that ride round as the Sun spins.', 'Scientists first found out the Sun spins by watching sunspots move, about 400 years ago.'],
+  helix: ['The Sun is not standing still! It zooms through space, and the planets come along with it. So their paths are not just circles: they are SPIRALS, like a stretched spring! (We slowed the Sun down here so you can see the spirals. Really the Sun moves so fast that the spirals are very long and stretched.)', 'The Sun and planets move through space at about 230 km every second, about 8 lakh km every hour!'],
+  galaxy: ['The Sun is also going round the middle of our galaxy, the Milky Way, taking all the planets with it. One trip round takes about 23 crore years! That is called a galactic year.', 'The last time the Sun was in this part of its trip, the first dinosaurs were just appearing on Earth! 🦖'],
+};
+function setMode(m) {
+  mode = m; days = 0; galaxyYears = 0; trails.forEach(tr => tr.length = 0);
+  $('#camWrap').hidden = m !== 'helix'; $('#txt').textContent = TXT[m][0]; $('#fact').textContent = '🤩 ' + TXT[m][1];
+  $('#speed').value = { orbits: 30, spin: 35, helix: 25, galaxy: 40 }[m];
+  Kids.speak(Kids.forSpeech(TXT[m][0]), true, .9);
+}
+function frame(now) {
+  const t = now / 1000, dt = Math.min(.05, t - (last || t)); last = t;
+  if (!paused) {
+    const sp = speed();
+    if (mode === 'orbits') days += dt * sp * 900;
+    if (mode === 'spin') days += dt * sp * 40;
+    if (mode === 'helix') days += dt * sp * 900;
+    if (mode === 'galaxy') galaxyYears += dt * sp * 2.5;
+  }
+  ctx.fillStyle = '#02030b'; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.translate(W / 2, H / 2); drawStars(ctx, BG, Math.max(W, H) * .5, t, .7); ctx.restore();
+  ({ orbits: drawOrbits, spin: drawSpin, helix: drawHelix, galaxy: drawGalaxy })[mode](t);
+  requestAnimationFrame(frame);
+}
+$('#pause').addEventListener('click', () => { paused = !paused; $('#pause').textContent = paused ? '▶️ Play' : '⏸️ Pause'; Kids.sfx.pop(); });
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { Kids.sfx.pop(); document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b)); setMode(b.dataset.tab); }));
+const ch = Kids.challenges([
+  { ask: 'Watch the Earth go round the Sun 3 times 🌍', hint: 'Make the speed faster if you like!', ok: c => c.years >= 3, yay: 'Three years: three birthdays! 🎂' },
+  { ask: 'Watch the Sun\'s equator spin round once 🌞', hint: 'Open "The Sun spins".', ok: c => c.spin >= 1, yay: 'One spin of the Sun takes about 25 days!' },
+  { ask: 'See the planets\' spiral paths through space 🌀', hint: 'Open "Racing through space" and wait a few seconds.', ok: c => c.helix >= 3, yay: 'Spirals! The planets follow the Sun through space.' },
+  { ask: 'Go once round the whole galaxy 🌌', hint: 'Open "Round the galaxy". Make it fast!', ok: c => c.galaxy >= 23, yay: 'One galactic year: 23 crore years!' },
+], { title: 'Space Traveller' });
+Kids.learn({
+  why: ['Everything in space is moving! The Earth spins (day and night), goes round the Sun (a year), the Sun spins, the Sun zooms round the galaxy, and the galaxy moves too!',
+    'Gravity is the invisible pull that keeps the planets going round the Sun, and keeps the Sun going round the middle of the galaxy.'],
+  imagine: ['Imagine you are riding on the Earth like a merry-go-round, which is riding on a bigger merry-go-round (the Sun round the galaxy)… Wheee! And you don\'t feel a thing!'],
+  wow: ['Right now, while you sit still, you are zooming through space at about 230 km every second!', 'The Sun has been round the galaxy only about 20 times since it was born.'],
+  talk: ['Why don\'t we feel the Earth moving?', 'If you were born on Mercury, how often would you have a birthday? (Every 88 days!)', 'Draw the spiral paths of the planets!'],
+});
+setMode('orbits'); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

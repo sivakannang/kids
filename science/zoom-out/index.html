@@ -4,15 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zoom Out!</title>
-<link rel="stylesheet" href="../../shared/kids.css?v=5">
+<link rel="stylesheet" href="../../shared/kids.css?v=6">
 <script src="../../shared/vendor/d3.min.js"></script>
 <script src="../../shared/vendor/topojson-client.min.js"></script>
 <script src="../../shared/vendor/countries-110m.js"></script>
 <style>
-  #zoom { background: #050822; touch-action: none; }
-  .zctl input[type=range] { width: 100%; accent-color: #ffd166; height: 30px; }
-  .lvl-name { text-align: center; font-size: 30px; font-weight: 700; color: #ffd166; }
-  .lvl-size { text-align: center; font-size: 18px; color: #cfd8ff; }
+  body { background: linear-gradient(160deg, #0b1033 0%, #1d1450 60%, #2b1d5c 100%); background-attachment: fixed; }
+  .logo h1 { color: #ffd166; } .logo small { color: #cfd8ff; } footer { color: #cfd8ff; }
+  #zoom { width: 100%; display: block; border-radius: 22px; box-shadow: 0 0 40px rgba(120,140,255,.25); }
+  .zctl input[type=range] { width: 100%; accent-color: #ffd166; height: 30px; margin-top: 8px; }
+  .hud { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+  .lvl-name { font-size: 30px; font-weight: 700; color: #ffd166; }
+  .lvl-size { font-size: 17px; color: #cfd8ff; }
+  .ladder { display: flex; gap: 4px; justify-content: center; margin-top: 6px; flex-wrap: wrap; }
+  .ladder button { border: none; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font-size: 18px; padding: 4px 9px; cursor: pointer; }
+  .ladder button.on { background: #ffd166; transform: scale(1.15); }
   .lvl-text { font-size: 19px; line-height: 1.5; }
   .lvl-light { margin-top: 8px; background: #e8defe; border-radius: 14px; padding: 8px 12px; font-size: 16px; }
 </style>
@@ -30,15 +36,16 @@
 <main class="split">
   <div>
     <section class="card space-card zctl">
-      <svg id="zoom" class="svgbox" viewBox="0 0 800 560"></svg>
-      <div class="lvl-name" id="lName"></div>
-      <div class="lvl-size" id="lSize"></div>
-      <input type="range" id="z" min="0" max="1100" value="0">
+      <canvas id="zoom"></canvas>
+      <div class="hud"><div class="lvl-name" id="lName"></div><div class="lvl-size" id="lSize"></div></div>
+      <input type="range" id="z" min="0" max="1100" value="0" aria-label="Zoom">
+      <div class="ladder" id="ladder"></div>
       <div class="row">
         <button class="btn orange" id="inBtn">🔍 Zoom in</button>
-        <button class="btn big green" id="playBtn">🚀 Zoom all the way out!</button>
+        <button class="btn big green" id="playBtn">🚀 Take the tour!</button>
         <button class="btn" id="outBtn">🔭 Zoom out</button>
       </div>
+      <div class="hint">Tip: scroll, pinch with two fingers, or tap the pictures above to jump.</div>
     </section>
   </div>
   <div>
@@ -50,159 +57,277 @@
 <section data-learn></section>
 <footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · Part of the Curiosity Journey 🌌</footer>
 
-<script src="../../shared/kids.js?v=5"></script>
+<script src="../../shared/kids.js?v=6"></script>
+<script src="../../shared/zoomer.js?v=6"></script>
 <script>
 const $ = s => document.querySelector(s);
-const el = Kids.svgEl, K = Kids.name;
+const K = Kids.name, { rng, glow, stars, drawStars } = Kids.zoomer;
+const TAU = Math.PI * 2, F = 8;
+const label = (ctx, text, x, y, size, color = '#fff') => {
+  if (ctx._s < .6) return;   // the next scene is still small: keep it tidy
+  ctx.font = `700 ${size}px Fredoka, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = Math.max(2, size / 5); ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
+};
+const emoji = (ctx, e, x, y, size) => { ctx.font = `${size}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e, x, y); };
+// a pulsing ring around the middle: "the last picture is in here"
+const pin = (ctx, R, t, text) => {
+  const r = Math.max(7, R / F * 1.05) + 3 + 2 * Math.sin(t * 4);
+  ctx.strokeStyle = '#ff4d8d'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke();
+  if (text) label(ctx, text, 0, -r - 12, 14, '#ffb3cf');
+};
+
+/* ---------- things the scenes need, made once ---------- */
+const r1 = rng(7), BG = stars(r1, 260, 1.8);
+const homeTrees = Array.from({ length: 14 }, (_, i) => { const a = i / 14 * TAU + r1() * .3, d = .95 + r1() * .45; return [Math.cos(a) * d, Math.sin(a) * d, .1 + r1() * .08]; });
+const blocks = []; for (let gx = -4; gx <= 4; gx++) for (let gy = -3; gy <= 3; gy++) if (gx || gy) blocks.push([gx * .42, gy * .42, r1()]);
+const lights = Array.from({ length: 900 }, () => { const a = r1() * TAU, d = Math.pow(r1(), .7) * 1.25; return [Math.cos(a) * d, Math.sin(a) * d * .9, r1() * 6.28, r1()]; });
+const lakes = [[-.55, .35, .12], [.4, -.45, .09], [.6, .4, .07], [-.3, -.6, .06], [.05, .75, .05]];
+// nearest stars: [name, light years away, angle, colour, size]
+const NEAR = [['Alpha Centauri', 4.4, -.6, '#fff2c4', 4.5], ["Barnard's Star", 6, 2.3, '#ff9e7a', 2.5], ['Sirius', 8.6, 3.7, '#d6e8ff', 6], ['Epsilon Eridani', 10.5, 4.6, '#ffcf9e', 3],
+  ['Procyon', 11.5, 1.2, '#fffbe6', 5], ['Tau Ceti', 11.9, 5.4, '#ffe9b0', 3.5], ['Wolf 359', 7.9, .4, '#ff8a6a', 2]];
+// the Milky Way: thousands of stars in 4 spiral arms and a bulge
+const r9 = rng(99), MW = [];
+for (let i = 0; i < 4200; i++) { const arm = i % 4, t = Math.pow(r9(), .8), a = arm * TAU / 4 + t * 4.2 + (r9() - .5) * .45, d = .08 + t * .9;
+  MW.push([Math.cos(a) * d, Math.sin(a) * d, r9() < .08 ? 1.8 : .9, ['#cfe3ff', '#ffffff', '#ffd6f0', '#bcd4ff'][i % 4]]); }
+for (let i = 0; i < 1400; i++) { const a = r9() * TAU, d = Math.pow(r9(), 2) * .22; MW.push([Math.cos(a) * d, Math.sin(a) * d * .8, 1, '#ffe7b0']); }
+const r10 = rng(10), ANDR = Array.from({ length: 1600 }, (_, i) => { const t = Math.pow(r10(), .8), a = (i % 2) * Math.PI + t * 4 + (r10() - .5) * .5, d = .05 + t; return [Math.cos(a) * d, Math.sin(a) * d]; });
+const DWARFS = Array.from({ length: 40 }, () => [(r10() - .5) * 2.6, (r10() - .5) * 1.8, r10() * 2 + 1]);
+// the cosmic web: clusters of galaxies joined by long threads
+const r11 = rng(2024), NODES = Array.from({ length: 70 }, () => { const a = r11() * TAU, d = Math.sqrt(r11()) * 1.05; return [Math.cos(a) * d, Math.sin(a) * d]; });
+const WEB = [];
+NODES.forEach((n, i) => {
+  NODES.map((m, j) => [j, Math.hypot(n[0] - m[0], n[1] - m[1])]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1]).slice(0, 2).forEach(([j, d]) => {
+    const m = NODES[j]; for (let k = 0; k < 200 * d; k++) { const f = r11(); WEB.push([n[0] + (m[0] - n[0]) * f + (r11() - .5) * .03, n[1] + (m[1] - n[1]) * f + (r11() - .5) * .03, r11()]); } });
+  for (let k = 0; k < 30; k++) { const a = r11() * TAU, d = r11() * .05; WEB.push([n[0] + Math.cos(a) * d, n[1] + Math.sin(a) * d, r11() + .5]); }
+});
+// planets (paths squeezed so they fit): [name, orbit × R, size, colour, days to go round]
+const PLANETS = [['Mercury', .13, 3, '#b8a99a', 88], ['Venus', .2, 4.5, '#e8c16a', 225], ['Earth', .29, 5, '#3a8ee6', 365], ['Mars', .38, 4, '#d0542b', 687],
+  ['Jupiter', .56, 10, '#d8a86a', 4333], ['Saturn', .72, 8.5, '#e3c78b', 10759], ['Uranus', .86, 6.5, '#8fe3e8', 30687], ['Neptune', .98, 6.5, '#3d5ee0', 60190]];
+const BELT = Array.from({ length: 500 }, () => [r1() * TAU, .45 + r1() * .06]);
+const world = window.WORLD_ATLAS ? topojson.feature(WORLD_ATLAS, WORLD_ATLAS.objects.countries) : null;
+const BLR = [77.59, 12.97];
+const space = (ctx, R, t, a = 1) => { ctx.fillStyle = '#02030b'; ctx.fillRect(-R * 3, -R * 3, R * 6, R * 6); drawStars(ctx, BG, Math.max(R * 1.2, 400), t, a); };
+
 const LEVELS = [
-  { n: `👧 ${K}`, s: 'about 1 metre', t: `Here you are, ${K}! Let's start zooming out…`, light: 'Light crosses you in a tiny, tiny fraction of a second.' },
-  { n: '🏠 Home', s: 'about 20 metres', t: 'Your home. You are inside, somewhere in the middle.', light: 'Light crosses it in less than a millionth of a second.' },
-  { n: '🌳 Neighbourhood', s: 'about 1 km', t: 'Houses, trees, roads and a park. Your home is a tiny square now.', light: '' },
-  { n: '🏙️ Bangalore', s: 'about 40 km across', t: 'The whole city of Bangalore, with lakhs of homes. Can you still see yours? No!', light: '' },
-  { n: '🇮🇳 India', s: 'about 3,000 km', t: 'Our country, India. Bangalore is the little dot in the south.', light: 'Light crosses India in about 1/100 of a second.' },
-  { n: '🌍 Earth', s: '12,742 km across', t: 'Our home planet, a blue ball floating in space. There are 800 crore people on it!', light: 'Light could go around the Earth 7½ times in one second.' },
-  { n: '🌙 Earth and Moon', s: 'about 7.7 lakh km', t: 'The Moon goes around the Earth. The Earth is now a tiny blue dot.', light: 'Light takes about 1 second to get from the Earth to the Moon.' },
-  { n: '☀️ Solar System', s: 'about 900 crore km', t: 'The Sun and its 8 planets. (We drew the paths closer together so they fit.) The Earth is the 3rd planet.', light: 'Light takes about 8 hours to cross the Solar System.' },
-  { n: '⭐ Our star neighbours', s: 'about 20 light years', t: 'The nearest stars. Our Sun is just one ordinary star among them.', light: 'Light from the nearest star takes more than 4 years to reach us.' },
-  { n: '🌀 The Milky Way galaxy', s: 'about 1 lakh light years', t: 'Our galaxy: a giant spiral of more than 10,000 crore stars. We live out in one of the arms, NOT in the middle!', light: 'Light takes about 1 lakh years to cross it.' },
-  { n: '🌌 Our galaxy neighbours', s: 'about 1 crore light years', t: 'The Milky Way and its neighbours, like the big Andromeda galaxy.', light: 'Light from Andromeda takes 25 lakh years to reach us.' },
-  { n: '✨ The whole universe we can see', s: 'about 9,300 crore light years', t: 'Every tiny dot here is a whole GALAXY, with crores of stars. This is as far as we can see!', light: 'This is the biggest thing we know.' },
+  { e: Kids.profile.emoji, n: `${Kids.profile.emoji} ${K}`, s: 'about 1 metre', t: `Here you are, ${K}! Let's start zooming out…`, light: 'Light crosses you in a tiny, tiny fraction of a second.',
+    draw(ctx, R, t) {
+      const g = ctx.createRadialGradient(0, 0, R * .2, 0, 0, R * 1.8); g.addColorStop(0, '#ffe9c7'); g.addColorStop(1, '#d9b38c');
+      ctx.fillStyle = g; ctx.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+      ctx.strokeStyle = 'rgba(160,110,60,.25)'; ctx.lineWidth = R * .02; for (let i = -6; i <= 6; i++) { ctx.beginPath(); ctx.moveTo(-R * 2, i * R * .3); ctx.lineTo(R * 2, i * R * .3); ctx.stroke(); }
+      glow(ctx, 0, 0, R * .9, 'rgba(255,214,102,.55)');
+      ctx.save(); ctx.translate(0, Math.sin(t * 2) * R * .02); emoji(ctx, Kids.profile.emoji, 0, 0, R * 1.05); ctx.restore();
+    } },
+  { e: '🏠', n: '🏠 Home', s: 'about 20 metres', t: 'Your home, seen from above like a bird sees it. You are in the middle!', light: 'Light crosses it in less than a millionth of a second.',
+    draw(ctx, R, t) {
+      const g = ctx.createLinearGradient(0, -R * 2, 0, R * 2); g.addColorStop(0, '#7fcf7a'); g.addColorStop(1, '#4e9f52'); ctx.fillStyle = g; ctx.fillRect(-R * 2.2, -R * 2.2, R * 4.4, R * 4.4);
+      ctx.fillStyle = '#d9cbb0'; ctx.fillRect(-R * .12, R * .62, R * .24, R * 1.6);
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-R * .66, -R * .5, R * 1.36, R * 1.16);
+      ctx.fillStyle = '#f6efe3'; ctx.fillRect(-R * .7, -R * .55, R * 1.36, R * 1.16);
+      ctx.strokeStyle = '#8a6a4a'; ctx.lineWidth = R * .03; ctx.strokeRect(-R * .7, -R * .55, R * 1.36, R * 1.16);
+      ctx.lineWidth = R * .018; ctx.beginPath(); ctx.moveTo(-R * .2, -R * .55); ctx.lineTo(-R * .2, -R * .15); ctx.moveTo(R * .2, R * .61); ctx.lineTo(R * .2, R * .2); ctx.moveTo(-R * .7, R * .2); ctx.lineTo(-R * .3, R * .2); ctx.stroke();
+      emoji(ctx, '🛏️', -R * .45, -R * .32, R * .2); emoji(ctx, '🛋️', R * .4, -R * .3, R * .2); emoji(ctx, '🍳', -R * .48, R * .4, R * .16); emoji(ctx, '📺', R * .45, R * .42, R * .14);
+      homeTrees.forEach(([x, y, s]) => { ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.arc(x * R + R * .02, y * R + R * .03, s * R, 0, TAU); ctx.fill(); emoji(ctx, '🌳', x * R, y * R, s * R * 2); });
+      emoji(ctx, '🚗', R * .3, R * 1.05, R * .22); emoji(ctx, '🐕', -R * .9, R * .2, R * .12);
+      pin(ctx, R, t, '');
+    } },
+  { e: '🏘️', n: '🏘️ Neighbourhood', s: 'about 300 metres', t: 'Houses, trees, roads, a lake and a park. Cars are driving by! Your home is the little one in the middle.', light: '',
+    draw(ctx, R, t) {
+      ctx.fillStyle = '#86c17a'; ctx.fillRect(-R * 2.2, -R * 2.2, R * 4.4, R * 4.4);
+      const road = R * .07; ctx.fillStyle = '#6f6f78';
+      for (let i = -5; i <= 5; i++) { ctx.fillRect(-R * 2.2, (i * .42 + .21) * R - road / 2, R * 4.4, road); ctx.fillRect((i * .42 + .21) * R - road / 2, -R * 2.2, road, R * 4.4); }
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.setLineDash([R * .03, R * .03]); ctx.lineWidth = Math.max(.5, R * .006);
+      for (let i = -5; i <= 5; i++) { ctx.beginPath(); ctx.moveTo(-R * 2.2, (i * .42 + .21) * R); ctx.lineTo(R * 2.2, (i * .42 + .21) * R); ctx.stroke(); }
+      ctx.setLineDash([]);
+      blocks.forEach(([x, y, k]) => {
+        if (k < .14) { ctx.fillStyle = '#3e9b4f'; ctx.fillRect((x - .17) * R, (y - .17) * R, .34 * R, .34 * R); emoji(ctx, '🛝', x * R, y * R, R * .14); return; }
+        if (k < .22) { const lg = ctx.createRadialGradient(x * R, y * R, 0, x * R, y * R, .17 * R); lg.addColorStop(0, '#7fd3ff'); lg.addColorStop(1, '#2f8fd1'); ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(x * R, y * R, .17 * R, .13 * R, 0, 0, TAU); ctx.fill(); return; }
+        for (let h = 0; h < 4; h++) { const hx = x + ((h % 2) - .5) * .17, hy = y + (Math.floor(h / 2) - .5) * .17;
+          ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect((hx - .055) * R + R * .01, (hy - .055) * R + R * .012, .11 * R, .11 * R);
+          ctx.fillStyle = ['#e76f51', '#f4a261', '#c44536', '#8d99ae'][(h + Math.floor(k * 10)) % 4]; ctx.fillRect((hx - .055) * R, (hy - .055) * R, .11 * R, .11 * R);
+          ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect((hx - .055) * R, (hy - .055) * R, .11 * R, .05 * R); }
+      });
+      for (let c = 0; c < 10; c++) { const lane = (c % 5 - 2) * .42 + .21, p = ((t * .12 + c * .37) % 2.4) - 1.2;
+        ctx.fillStyle = ['#ffd166', '#118ab2', '#ef476f', '#ffffff', '#06d6a0'][c % 5];
+        if (c % 2) ctx.fillRect(p * R * 1.6, lane * R - R * .015, R * .05, R * .03); else ctx.fillRect(lane * R - R * .015, -p * R * 1.6, R * .03, R * .05); }
+      ctx.fillStyle = '#f6efe3'; ctx.fillRect(-R / F * .7, -R / F * .55, R / F * 1.36, R / F * 1.16);
+      pin(ctx, R, t, 'your home');
+    } },
+  { e: '🏙️', n: '🏙️ Bengaluru', s: 'about 40 km across', t: 'The whole city of Bengaluru at dusk, with lakhs of homes, roads and lakes all lit up. Can you still see your home? No, it is much too small!', light: '',
+    draw(ctx, R, t) {
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.8); g.addColorStop(0, '#2b2f4a'); g.addColorStop(1, '#141629'); ctx.fillStyle = g; ctx.fillRect(-R * 2.2, -R * 2.2, R * 4.4, R * 4.4);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(255,190,90,.45)'; ctx.lineWidth = Math.max(1, R * .012);
+      for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(Math.cos(a + .2) * R * .7, Math.sin(a + .2) * R * .7, Math.cos(a) * R * 1.5, Math.sin(a) * R * 1.5); ctx.stroke(); }
+      [.35, .7, 1.05].forEach(r => { ctx.beginPath(); ctx.ellipse(0, 0, r * R, r * R * .9, 0, 0, TAU); ctx.stroke(); });
+      const op = ctx.globalAlpha;
+      for (const [x, y, p, k] of lights) { ctx.globalAlpha = op * (.45 + .55 * Math.abs(Math.sin(t * 1.5 + p))); ctx.fillStyle = k < .7 ? '#ffd27a' : k < .9 ? '#fff4d6' : '#9fd3ff'; ctx.fillRect(x * R, y * R, 1.6, 1.6); }
+      ctx.globalAlpha = op; ctx.globalCompositeOperation = 'source-over';
+      lakes.forEach(([x, y, r]) => { const lg = ctx.createRadialGradient(x * R, y * R, 0, x * R, y * R, r * R); lg.addColorStop(0, '#1d4f8f'); lg.addColorStop(1, '#0e2a52'); ctx.fillStyle = lg; ctx.beginPath(); ctx.ellipse(x * R, y * R, r * R, r * R * .7, .4, 0, TAU); ctx.fill(); });
+      ctx.fillStyle = 'rgba(40,110,60,.8)'; ctx.beginPath(); ctx.ellipse(R * .12, -R * .08, R * .07, R * .05, .5, 0, TAU); ctx.fill();
+      label(ctx, 'Cubbon Park', R * .12, -R * .17, Math.max(10, R * .04), '#b8f2c4');
+      label(ctx, 'Bengaluru', 0, -R * 1.02, Math.max(12, R * .08), '#ffd166');
+      pin(ctx, R, t, '');
+    } },
+  { e: '🇮🇳', n: '🇮🇳 India', s: 'about 3,000 km', t: 'Our country, India! Bengaluru is the bright dot in the south. The sea is on three sides: the Arabian Sea, the Indian Ocean and the Bay of Bengal. The Himalayas are in the north.', light: 'Light crosses India in about 1/100 of a second.',
+    draw(ctx, R, t) {
+      const g = ctx.createRadialGradient(0, R * .5, 0, 0, 0, R * 2.2); g.addColorStop(0, '#1d6fd6'); g.addColorStop(1, '#0a2c66'); ctx.fillStyle = g; ctx.fillRect(-R * 2.4, -R * 2.4, R * 4.8, R * 4.8);
+      if (world) {
+        const p = d3.geoMercator().center(BLR).scale(R * 3.4).translate([0, 0]), path = d3.geoPath(p, ctx);
+        // land in one colour, with no borders drawn between countries
+        ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 12; ctx.fillStyle = '#e7c77f'; ctx.beginPath(); path(world); ctx.fill(); ctx.shadowBlur = 0;
+        const lg = ctx.createLinearGradient(0, -R * 1.2, 0, R * .6); lg.addColorStop(0, 'rgba(255,255,255,.55)'); lg.addColorStop(.35, 'rgba(120,180,90,.35)'); lg.addColorStop(1, 'rgba(60,140,70,.25)');
+        ctx.fillStyle = lg; ctx.beginPath(); path(world); ctx.fill();
+        const lbl = (txt, lon, lat, s, c) => { const [x, y] = p([lon, lat]); label(ctx, txt, x, y, s, c); };
+        lbl('INDIA', 79, 22, Math.max(14, R * .12), '#7a3b00'); lbl('Arabian Sea', 64, 15, Math.max(10, R * .06), '#bfe2ff'); lbl('Bay of Bengal', 89, 15, Math.max(10, R * .06), '#bfe2ff');
+        lbl('Indian Ocean', 80, 2, Math.max(10, R * .06), '#bfe2ff'); lbl('Himalayas 🏔️', 82, 31, Math.max(9, R * .05), '#ffffff');
+      } else emoji(ctx, '🇮🇳', 0, 0, R);
+      glow(ctx, 0, 0, R * .12, 'rgba(255,80,140,.9)'); pin(ctx, R, t, 'Bengaluru');
+    } },
+  { e: '🌍', n: '🌍 Earth', s: '12,742 km across', t: 'Our home planet, a blue marble floating in space, with 800 crore people on it! One side has day and the other side has night.', light: 'Light could go around the Earth 7½ times in one second.',
+    draw(ctx, R, t) {
+      space(ctx, R, t, .8); glow(ctx, 0, 0, R * 1.25, 'rgba(90,160,255,.55)');
+      const og = ctx.createRadialGradient(-R * .3, -R * .3, R * .1, 0, 0, R); og.addColorStop(0, '#3d8fe8'); og.addColorStop(1, '#0b3a85');
+      ctx.fillStyle = og; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+      if (world) {
+        const p = d3.geoOrthographic().rotate([-BLR[0], -BLR[1] + 8]).scale(R).translate([0, 0]).clipAngle(90), path = d3.geoPath(p, ctx);
+        ctx.fillStyle = '#5fb760'; ctx.beginPath(); path(world); ctx.fill(); ctx.fillStyle = 'rgba(230,200,130,.45)'; ctx.beginPath(); path(world); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.beginPath(); path(d3.geoGraticule10()); ctx.stroke();
+      }
+      const ng = ctx.createLinearGradient(-R, 0, R, 0); ng.addColorStop(0, 'rgba(0,0,20,0)'); ng.addColorStop(.62, 'rgba(0,0,20,0)'); ng.addColorStop(.85, 'rgba(0,0,25,.65)'); ng.addColorStop(1, 'rgba(0,0,25,.85)');
+      ctx.fillStyle = ng; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+      glow(ctx, -R * .35, -R * .4, R * .5, 'rgba(255,255,255,.22)');
+      ctx.strokeStyle = 'rgba(140,200,255,.7)'; ctx.lineWidth = Math.max(2, R * .02); ctx.beginPath(); ctx.arc(0, 0, R * 1.01, 0, TAU); ctx.stroke();
+      pin(ctx, R, t, '');
+    } },
+  { e: '🌙', n: '🌙 Earth and Moon', s: 'about 7.7 lakh km', t: 'The Moon goes round the Earth about once a month. Watch it move! The Earth is now a small blue ball.', light: 'Light takes about 1⅓ seconds to get from the Earth to the Moon.',
+    draw(ctx, R, t) {
+      space(ctx, R, t);
+      ctx.strokeStyle = 'rgba(160,180,255,.35)'; ctx.setLineDash([6, 8]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, R * .85, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      glow(ctx, 0, 0, R / F * 1.8, 'rgba(90,160,255,.5)');
+      const a = t * .25, mx = Math.cos(a) * R * .85, my = Math.sin(a) * R * .85, mr = Math.max(3, R / F * .27);
+      glow(ctx, mx, my, mr * 3, 'rgba(255,255,240,.35)');
+      const mg = ctx.createRadialGradient(mx - mr * .3, my - mr * .3, mr * .1, mx, my, mr); mg.addColorStop(0, '#f4f4f0'); mg.addColorStop(1, '#9a9a96');
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill();
+      label(ctx, 'Moon', mx, my - mr - 12, 13, '#e8e8ff'); label(ctx, 'Earth', 0, R / F + 16, 13, '#9fd3ff');
+    } },
+  { e: '☀️', n: '☀️ Solar System', s: 'about 900 crore km', t: 'The Sun and its 8 planets, all going round and round. The closer a planet is, the faster it goes! (We squeezed the paths closer so they fit.) The Earth is the 3rd planet, in the middle of the picture.', light: 'Sunlight takes about 8 minutes to reach us, and about 8 hours to cross the whole Solar System.',
+    draw(ctx, R, t) {
+      space(ctx, R, t);
+      const sx = -PLANETS[2][1] * R;            // the Earth stays in the middle, so the Sun sits to its left
+      glow(ctx, sx, 0, R * .32, 'rgba(255,170,40,.55)'); glow(ctx, sx, 0, R * .14, 'rgba(255,230,120,.9)');
+      ctx.fillStyle = '#fff1a8'; ctx.beginPath(); ctx.arc(sx, 0, R * .055, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(170,190,255,.22)'; ctx.lineWidth = 1;
+      PLANETS.forEach(([, o]) => { ctx.beginPath(); ctx.arc(sx, 0, o * R, 0, TAU); ctx.stroke(); });
+      ctx.fillStyle = 'rgba(200,180,150,.6)'; BELT.forEach(([a, o]) => { const aa = a + t * .02; ctx.fillRect(sx + Math.cos(aa) * o * R, Math.sin(aa) * o * R, 1.2, 1.2); });
+      PLANETS.forEach(([n, o, s, c, days], i) => {
+        const a = i === 2 ? 0 : (i * 1.9) + t * 3 * 365 / days, x = sx + Math.cos(a) * o * R, y = Math.sin(a) * o * R;
+        glow(ctx, x, y, s * 2.4, c + '88');
+        const pg = ctx.createRadialGradient(x - s * .3, y - s * .3, 0, x, y, s); pg.addColorStop(0, '#fff'); pg.addColorStop(.25, c); pg.addColorStop(1, '#111');
+        ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(x, y, s, 0, TAU); ctx.fill();
+        if (n === 'Saturn') { ctx.strokeStyle = 'rgba(230,210,160,.8)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y, s * 2, s * .7, -.4, 0, TAU); ctx.stroke(); }
+        if (R > 180) label(ctx, n, x, y - s - 10, 11, i === 2 ? '#9fd3ff' : '#dfe4ff');
+      });
+      label(ctx, 'Sun', sx, R * .1, 13, '#ffd166');
+    } },
+  { e: '⭐', n: '⭐ Our star neighbours', s: 'about 25 light years', t: 'The nearest stars. Our Sun is just one ordinary star among them, and the whole Solar System is the tiny glow in the middle.', light: 'Light from the nearest star, Alpha Centauri, takes more than 4 years to reach us.',
+    draw(ctx, R, t) {
+      space(ctx, R, t, .7);
+      glow(ctx, 0, 0, 22, 'rgba(255,210,100,.9)'); label(ctx, 'our Sun', 0, 24, 13, '#ffd166');
+      NEAR.forEach(([n, d, a, c, s]) => { const x = Math.cos(a) * d / 12.5 * R, y = Math.sin(a) * d / 12.5 * R * .8;
+        ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.setLineDash([3, 6]); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]);
+        glow(ctx, x, y, s * 5, c); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, s * .6, 0, TAU); ctx.fill();
+        label(ctx, `${n} · ${d} ly`, x, y - s * 3 - 6, 12, '#dfe4ff'); });
+    } },
+  { e: '🌀', n: '🌀 The Milky Way galaxy', s: 'about 1 lakh light years', t: 'Our galaxy: a giant spinning spiral of more than 10,000 crore stars. We live out in one of the arms, NOT in the middle! In the very middle is a giant black hole.', light: 'Light takes about 1 lakh years to cross it.',
+    draw(ctx, R, t) {
+      space(ctx, R, t, .5);
+      const cx = -R * .52, gr = R * .95;
+      ctx.save(); ctx.translate(cx, 0); ctx.rotate(t * .015);
+      glow(ctx, 0, 0, gr * 1.1, 'rgba(120,140,255,.18)'); glow(ctx, 0, 0, gr * .35, 'rgba(255,220,150,.55)');
+      ctx.globalCompositeOperation = 'lighter';
+      const sz = Math.max(.6, R / 400), op = ctx.globalAlpha;
+      ctx.globalAlpha = op * .55; for (const [x, y, s, c] of MW) { ctx.fillStyle = c; ctx.fillRect(x * gr, y * gr, s * sz, s * sz); }
+      ctx.globalAlpha = op; ctx.globalCompositeOperation = 'source-over';
+      glow(ctx, 0, 0, gr * .12, 'rgba(255,250,220,.95)');
+      ctx.restore();
+      label(ctx, 'the middle: a giant black hole', cx, -R * .14, Math.max(10, R * .035), '#ffe7b0');
+      glow(ctx, 0, 0, 14, 'rgba(255,80,140,.95)'); pin(ctx, R, t, 'you are here');
+    } },
+  { e: '🌌', n: '🌌 Our galaxy neighbours', s: 'about 1 crore light years', t: 'The Milky Way and its neighbours. The big one is the Andromeda galaxy, and it is slowly coming closer! There are lots of little galaxies too.', light: 'Light from Andromeda takes 25 lakh years to reach us.',
+    draw(ctx, R, t) {
+      space(ctx, R, t, .35);
+      const mwR = R / F * .95; glow(ctx, -R / F * .52, 0, mwR * 1.6, 'rgba(160,180,255,.35)');
+      const ax = R * .62, ay = -R * .35, ar = R * .32;
+      glow(ctx, ax, ay, ar * 1.3, 'rgba(200,190,255,.25)');
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(-.6); ctx.scale(1, .38); ctx.globalCompositeOperation = 'lighter';
+      const op = ctx.globalAlpha; ctx.fillStyle = '#dcd6ff'; ctx.globalAlpha = op * .5; for (const [x, y] of ANDR) ctx.fillRect(x * ar, y * ar, 1.3, 1.3);
+      ctx.globalAlpha = op; ctx.globalCompositeOperation = 'source-over'; ctx.restore();
+      glow(ctx, ax, ay, ar * .18, 'rgba(255,240,210,.9)'); label(ctx, 'Andromeda', ax, ay - ar * .55, 14, '#dcd6ff');
+      [[R * .25, R * .28, R * .05, 'Large Magellanic Cloud'], [R * .32, R * .4, R * .03, ''], [-R * .7, R * .5, R * .1, 'Triangulum']].forEach(([x, y, r, n]) => { glow(ctx, x, y, r * 2, 'rgba(210,220,255,.55)'); if (n) label(ctx, n, x, y - r * 2 - 6, 11, '#cfd8ff'); });
+      DWARFS.forEach(([x, y, s]) => glow(ctx, x * R, y * R, s * 2.5, 'rgba(200,210,255,.5)'));
+      label(ctx, 'Milky Way (us!)', 0, mwR * 1.7 + 10, 13, '#ffd166');
+    } },
+  { e: '✨', n: '✨ The whole universe we can see', s: 'about 9,300 crore light years', t: 'Every tiny dot here is a whole GALAXY, with crores of stars! The galaxies make a giant web, with huge empty bubbles in between. This is as far as we can see!', light: 'Light from the edge has been travelling for almost 1,400 crore years, since the Big Bang.',
+    draw(ctx, R, t) {
+      ctx.fillStyle = '#000'; ctx.fillRect(-R * 3, -R * 3, R * 6, R * 6);
+      const eg = ctx.createRadialGradient(0, 0, R * .9, 0, 0, R * 1.25); eg.addColorStop(0, 'rgba(0,0,0,0)'); eg.addColorStop(.5, 'rgba(255,120,60,.25)'); eg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = eg; ctx.beginPath(); ctx.arc(0, 0, R * 1.25, 0, TAU); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R * 1.1, 0, TAU); ctx.clip();
+      ctx.globalCompositeOperation = 'lighter'; const op = ctx.globalAlpha;
+      for (const [x, y, b] of WEB) { ctx.globalAlpha = op * (.25 + .5 * b * (.7 + .3 * Math.sin(t + b * 9))); ctx.fillStyle = b > .8 ? '#ffd6f0' : '#a9c4ff'; ctx.fillRect(x * R, y * R, 1.4, 1.4); }
+      ctx.globalAlpha = op; ctx.globalCompositeOperation = 'source-over';
+      NODES.forEach(([x, y]) => glow(ctx, x * R, y * R, Math.max(3, R * .02), 'rgba(255,220,255,.5)'));
+      ctx.restore();
+      ctx.strokeStyle = 'rgba(255,150,90,.6)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R * 1.1, 0, TAU); ctx.stroke();
+      label(ctx, 'the edge of what we can see', 0, R * 1.1 + 14, 13, '#ffb38a');
+      glow(ctx, 0, 0, 10, 'rgba(255,80,140,.95)'); label(ctx, 'us', 0, -16, 12, '#ffb3cf');
+    } },
 ];
-const F = 7;                     // how much bigger each scene is than the one before (on screen)
-const svg = $('#zoom'), scenes = [];
-const stars = (g, n, R = 230, r = 1.4) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, d = Math.sqrt(Math.random()) * R; el('circle', { cx: Math.cos(a) * d, cy: Math.sin(a) * d, r: Math.random() * r + .3, fill: '#fff', opacity: Math.random() * .7 + .3 }, g); } };
-const emo = (g, x, y, size, t) => { const e = el('text', { x, y: y + size * .35, 'font-size': size, 'text-anchor': 'middle' }, g); e.textContent = t; return e; };
-const here = (g, r = 3) => { el('circle', { r, fill: '#ff006e', stroke: '#fff', 'stroke-width': 1 }, g); };
 
-function build() {
-  el('rect', { width: 800, height: 560, fill: '#050822' }, svg);
-  const mk = () => { const g = el('g', {}, svg); scenes.push(g); return g; };
-  // 0 Kavikuyil
-  let g = mk(); el('circle', { r: 150, fill: '#bde0fe' }, g); emo(g, 0, 0, 150, '👧');
-  // 1 home
-  g = mk(); el('rect', { x: -170, y: -170, width: 340, height: 340, fill: '#8fd694' }, g); el('rect', { x: -110, y: -90, width: 220, height: 180, fill: '#ffe8c2', stroke: '#c47b3b', 'stroke-width': 6 }, g);
-  el('path', { d: 'M-130 -90 L0 -170 L130 -90 Z', fill: '#e76f51' }, g); emo(g, 90, 120, 50, '🌳'); emo(g, -120, 130, 40, '🚲'); el('circle', { r: 22, fill: '#bde0fe' }, g); emo(g, 0, 0, 22, '👧');
-  // 2 neighbourhood
-  g = mk(); el('rect', { x: -200, y: -200, width: 400, height: 400, fill: '#a7d99a' }, g);
-  [[-200, -12, 400, 24], [-12, -200, 24, 400]].forEach(([x, y, w, h]) => el('rect', { x, y, width: w, height: h, fill: '#9e9e9e' }, g));
-  for (let i = 0; i < 26; i++) { const x = (Math.random() - .5) * 360, y = (Math.random() - .5) * 360; if (Math.abs(x) < 30 || Math.abs(y) < 30) continue; emo(g, x, y, 24, ['🏠', '🌳', '🏡', '🌳'][i % 4]); }
-  el('rect', { x: -14, y: -14, width: 28, height: 28, fill: '#ffe8c2', stroke: '#c47b3b', 'stroke-width': 2 }, g); emo(g, 110, -110, 50, '🛝');
-  // 3 Bangalore
-  g = mk(); el('circle', { r: 210, fill: '#c9d6a3' }, g);
-  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28; el('line', { x1: 0, y1: 0, x2: Math.cos(a) * 210, y2: Math.sin(a) * 210, stroke: '#8d8d8d', 'stroke-width': 3 }, g); }
-  [60, 120, 180].forEach(r => el('circle', { r, fill: 'none', stroke: '#8d8d8d', 'stroke-width': 3 }, g));
-  for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, d = 30 + Math.random() * 170; emo(g, Math.cos(a) * d, Math.sin(a) * d, 18, ['🏢', '🏬', '🏠', '🌳', '🏫'][i % 5]); }
-  emo(g, -120, 90, 34, '🌊'); here(g, 4);
-  // 4 India and 5 Earth (real map shapes)
-  const g4 = mk(), g5 = mk();
-  if (window.d3 && window.topojson && window.WORLD_ATLAS) {
-    const feats = topojson.feature(WORLD_ATLAS, WORLD_ATLAS.objects.countries).features;
-    const india = feats.find(f => String(f.id) === '356');
-    const blr = [77.59, 12.97];
-    const pm = d3.geoMercator().fitSize([420, 420], india);
-    const [bx, by] = pm(blr); pm.translate([pm.translate()[0] - bx, pm.translate()[1] - by]);
-    el('circle', { r: 260, fill: '#1f6fd1', opacity: .6 }, g4);
-    el('path', { d: d3.geoPath(pm)(india), fill: '#ffbe0b', stroke: '#ff7b00', 'stroke-width': 2 }, g4); here(g4, 5);
-    const po = d3.geoOrthographic().rotate([-blr[0], -blr[1]]).scale(200).translate([0, 0]);
-    const path = d3.geoPath(po);
-    el('circle', { r: 200, fill: '#1f6fd1' }, g5);
-    feats.forEach(f => { const d = path(f); if (d) el('path', { d, fill: String(f.id) === '356' ? '#ffbe0b' : '#58c46a', stroke: '#fff', 'stroke-width': .5 }, g5); });
-    here(g5, 3);
-  } else { emo(g4, 0, 0, 200, '🇮🇳'); emo(g5, 0, 0, 300, '🌏'); }
-  // 6 Earth and Moon
-  g = mk(); stars(g, 60); el('circle', { r: 170, fill: 'none', stroke: '#8fa2ff', 'stroke-dasharray': '6 8' }, g);
-  el('circle', { r: 30, fill: '#3a8ee6' }, g); el('circle', { cx: 120, cy: -120, r: 9, fill: '#ddd' }, g);
-  // 7 Solar System (paths squeezed so they fit)
-  g = mk(); stars(g, 50); const sx = -60;
-  el('circle', { cx: sx, r: 16, fill: '#ffcf3f' }, g);
-  [[25, '#9e8a78'], [40, '#e8c16a'], [60, '#3a8ee6'], [82, '#d0542b'], [120, '#c98e5a'], [150, '#e3c78b'], [178, '#8fe3e8'], [200, '#3d5ee0']].forEach(([r, c], i) => {
-    el('circle', { cx: sx, r, fill: 'none', stroke: '#8fa2ff', opacity: .35 }, g);
-    const a = i === 2 ? 0 : i * 1.7; el('circle', { cx: sx + Math.cos(a) * r, cy: Math.sin(a) * r, r: i >= 4 ? 7 : 4, fill: c }, g);
-  });
-  // 8 nearby stars
-  g = mk(); stars(g, 90, 230, 1.8); el('circle', { r: 6, fill: '#ffd166' }, g);
-  [['Proxima Centauri', 70, -40], ['Sirius', -130, 70], ["Barnard's Star", 100, 110]].forEach(([n, x, y]) => {
-    el('circle', { cx: x, cy: y, r: 5, fill: '#fff' }, g); el('text', { x, y: y - 12, fill: '#cfd8ff', 'font-size': 14, 'text-anchor': 'middle' }, g).textContent = n; });
-  el('text', { x: 0, y: 24, fill: '#ffd166', 'font-size': 14, 'text-anchor': 'middle' }, g).textContent = 'our Sun';
-  // 9 Milky Way (we are NOT at the centre)
-  g = mk(); const gc = [-110, 0];
-  el('circle', { cx: gc[0], cy: gc[1], r: 40, fill: '#fff3c4', opacity: .5 }, g);
-  for (let arm = 0; arm < 4; arm++) for (let i = 0; i < 160; i++) {
-    const t = i / 160 * 3.4, a = t + arm * Math.PI / 2, d = 20 + t * 62 + Math.random() * 12;
-    el('circle', { cx: gc[0] + Math.cos(a) * d, cy: gc[1] + Math.sin(a) * d * .9, r: Math.random() * 1.8 + .4, fill: ['#fff', '#cfe3ff', '#ffe0f0'][i % 3], opacity: .8 }, g);
-  }
-  here(g, 5);
-  el('text', { x: 0, y: -14, fill: '#ff8fb1', 'font-size': 14, 'text-anchor': 'middle', 'font-weight': 700 }, g).textContent = 'you are here';
-  // 10 Local Group
-  g = mk(); stars(g, 40, 240, .8);
-  const spiral = (cx, cy, s, c) => { for (let arm = 0; arm < 2; arm++) for (let i = 0; i < 60; i++) { const t = i / 60 * 3, a = t + arm * Math.PI; el('circle', { cx: cx + Math.cos(a) * t * s, cy: cy + Math.sin(a) * t * s * .5, r: .9, fill: c }, g); } };
-  spiral(0, 0, 4, '#cfe3ff'); spiral(150, -70, 7, '#ffe0f0'); spiral(-120, 90, 3, '#fff');
-  el('text', { x: 150, y: -110, fill: '#cfd8ff', 'font-size': 14, 'text-anchor': 'middle' }, g).textContent = 'Andromeda';
-  el('text', { x: 0, y: 24, fill: '#ffd166', 'font-size': 14, 'text-anchor': 'middle' }, g).textContent = 'Milky Way';
-  // 11 the observable universe: a web of galaxies
-  g = mk();
-  for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, d = Math.random() * 230, x = Math.cos(a) * d, y = Math.sin(a) * d;
-    for (let k = 0; k < 40; k++) { const t = Math.random(), b = a + (Math.random() - .5) * 1.4; el('circle', { cx: x + Math.cos(b) * t * 60, cy: y + Math.sin(b) * t * 60, r: .9, fill: ['#cfe3ff', '#ffe0f0', '#fff3c4'][k % 3], opacity: .8 }, g); } }
-  el('circle', { r: 240, fill: 'none', stroke: '#8fa2ff', opacity: .4 }, g);
-}
-
-let z = 0, lastLevel = -1, maxLevel = 0;
-function render() {
-  scenes.forEach((g, k) => {
-    const s = Math.pow(F, k - z);
-    const op = s > 3 ? 0 : s > 1.6 ? (3 - s) / 1.4 : s < 0.04 ? 0 : 1;
-    g.setAttribute('transform', `translate(400 280) scale(${s})`);
-    g.setAttribute('opacity', op.toFixed(3));
-    g.style.display = op <= 0 ? 'none' : '';
-  });
-  const lv = Math.round(z);
-  if (lv !== lastLevel) {
-    lastLevel = lv; maxLevel = Math.max(maxLevel, lv);
-    const L = LEVELS[lv];
-    $('#lName').textContent = L.n; $('#lSize').textContent = `Size: ${L.s}`;
-    $('#lText').textContent = L.t; $('#lLight').textContent = L.light ? '⚡ ' + L.light : '';
-    $('#lLight').hidden = !L.light;
-    Kids.sfx.pop();
-    ch.check({ level: lv, maxLevel });
-  }
-}
-function setZ(v) { z = Math.max(0, Math.min(LEVELS.length - 1, v)); $('#z').value = Math.round(z * 100); render(); }
-$('#z').addEventListener('input', e => { anim = null; setZ(+e.target.value / 100); });
-let anim = null;
-function animateTo(target, speed = 1.2) {
-  anim = { target };
-  let last = performance.now();
-  const step = now => {
-    if (!anim) return;
-    const dt = (now - last) / 1000; last = now;
-    const d = anim.target - z, mv = Math.sign(d) * Math.min(Math.abs(d), speed * dt);
-    setZ(z + mv);
-    if (Math.abs(anim.target - z) > 0.001) requestAnimationFrame(step); else { anim = null; Kids.speak(Kids.forSpeech(LEVELS[Math.round(z)].t)); }
-  };
-  requestAnimationFrame(step);
-}
-$('#outBtn').addEventListener('click', () => animateTo(Math.min(LEVELS.length - 1, Math.round(z) + 1), 2));
-$('#inBtn').addEventListener('click', () => animateTo(Math.max(0, Math.round(z) - 1), 2));
-$('#playBtn').addEventListener('click', () => { Kids.sfx.whoosh(); animateTo(z > LEVELS.length - 1.5 ? 0 : LEVELS.length - 1, 0.7); });
-svg.addEventListener('wheel', e => { e.preventDefault(); anim = null; setZ(z + e.deltaY * 0.002); }, { passive: false });
-
+/* ---------- controls ---------- */
+const say = i => Kids.speak(Kids.forSpeech(LEVELS[i].t));
+LEVELS.forEach((L, i) => { const b = document.createElement('button'); b.textContent = L.e; b.title = L.n; b.addEventListener('click', () => { touring = false; Kids.sfx.whoosh(); zm.animateTo(i, 2.5, () => say(i)); }); $('#ladder').appendChild(b); });
 const ch = Kids.challenges([
-  { ask: 'Zoom out until you can see the WHOLE EARTH 🌍', hint: 'Press Zoom out a few times.', ok: c => c.level === 5, yay: 'The whole Earth, our home planet!' },
-  { ask: 'Zoom out to see the SOLAR SYSTEM ☀️', hint: 'Keep zooming out past the Moon.', ok: c => c.level === 7, yay: 'The Sun and its planets. Can you find the Earth? It\'s the 3rd one!' },
+  { ask: 'Zoom out until you can see the WHOLE EARTH 🌍', hint: 'Press Zoom out a few times, or tap 🌍.', ok: c => c.level === 5, yay: 'The whole Earth, our home planet!' },
+  { ask: 'Zoom out to see the SOLAR SYSTEM ☀️', hint: 'Keep zooming out past the Moon.', ok: c => c.level === 7, yay: 'The Sun and its planets, all moving! The Earth is the 3rd one.' },
   { ask: 'Find our GALAXY, the Milky Way 🌀', hint: 'Keep zooming out past the nearby stars.', ok: c => c.level === 9, yay: 'The Milky Way! And we live out in one of its spiral arms.' },
-  { ask: 'Zoom out to the WHOLE universe we can see ✨', hint: 'Press "Zoom all the way out!"', ok: c => c.level === 11, yay: 'Every dot is a galaxy! The universe is SO big.' },
-  { ask: 'Now zoom all the way back HOME to you 👧', hint: 'Use Zoom in, or slide all the way left.', ok: c => c.level === 0 && c.maxLevel >= 5, yay: 'Welcome home! You are a tiny part of a giant universe, and very special. 💖' },
+  { ask: 'Zoom out to the WHOLE universe we can see ✨', hint: 'Press "Take the tour!" or tap ✨.', ok: c => c.level === 11, yay: 'Every dot is a galaxy! The universe is SO big.' },
+  { ask: 'Now zoom all the way back HOME to you 🏠', hint: 'Use Zoom in, or slide all the way left.', ok: c => c.level === 0 && c.maxLevel >= 5, yay: 'Welcome home! You are a tiny part of a giant universe, and very special. 💖' },
 ], { title: 'Universe Zoomer' });
+let touring = false;
+const zm = Kids.zoomer({
+  canvas: $('#zoom'), levels: LEVELS, F, slider: $('#z'),
+  onLevel(i, maxSeen) {
+    const L = LEVELS[i];
+    $('#lName').textContent = L.n; $('#lSize').textContent = `Size: ${L.s}`;
+    $('#lText').textContent = L.t; $('#lLight').textContent = L.light ? '⚡ ' + L.light : ''; $('#lLight').hidden = !L.light;
+    [...$('#ladder').children].forEach((b, k) => b.classList.toggle('on', k === i));
+    Kids.sfx.pop(); ch.check({ level: i, maxLevel: maxSeen });
+  },
+});
+$('#outBtn').addEventListener('click', () => { touring = false; const n = Math.round(zm.z) + 1; zm.animateTo(n, 2, () => say(Math.round(zm.z))); });
+$('#inBtn').addEventListener('click', () => { touring = false; const n = Math.round(zm.z) - 1; zm.animateTo(n, 2, () => say(Math.round(zm.z))); });
+$('#playBtn').addEventListener('click', () => {
+  Kids.sfx.whoosh();
+  if (zm.z > LEVELS.length - 1.5) { touring = false; zm.animateTo(0, 2.2, () => say(0)); return; }
+  touring = true;
+  const step = () => { if (!touring) return; const n = Math.round(zm.z) + 1; if (n >= LEVELS.length) { touring = false; return; }
+    zm.animateTo(n, 1.1, () => { say(n); setTimeout(step, 5500); }); };
+  step();
+});
+$('#z').addEventListener('input', () => { touring = false; });
+
+
 
 Kids.learn({
   why: ['The universe is so big that our brains can\'t picture it all at once. Zooming out step by step helps us imagine it.',
     'Each step is MUCH bigger than the one before: a home, a city, a country, a planet, a star system, a galaxy…'],
-  imagine: ['Imagine you have a magic camera that can zoom out forever. Click: your house. Click: Bangalore. Click: the Earth, a blue marble. Click: the Sun is a tiny star. Click: our galaxy is a swirl of light…',
+  imagine: ['Imagine you have a magic camera that can zoom out forever. Click: your house. Click: Bengaluru at dusk. Click: the Earth, a blue marble. Click: the Sun is a tiny star. Click: our galaxy is a swirl of light…',
     'And somewhere, in the middle of it all, there is you. 💖'],
-  wow: ['Scientists think there may be more stars in the universe than grains of sand on all the beaches on Earth!', 'Our galaxy alone has more than 10,000 crore stars, and there are billions of galaxies.'],
-  talk: ['How does it feel to know the universe is so big?', 'Which zoom step did you like best?', 'Do you think someone in another galaxy is zooming in on us?'],
+  wow: ['Scientists think there may be more stars in the universe than grains of sand on all the beaches on Earth!', 'Our galaxy alone has more than 10,000 crore stars, and there are billions of galaxies.',
+    'Everything here is moving: the Moon round the Earth, the planets round the Sun, and the whole galaxy spinning!'],
+  talk: ['How does it feel to know the universe is so big?', 'Which zoom step did you like best?', 'Now try Zoom In, and go the other way, down to the tiniest things!'],
 });
-build(); render();
 </script>
 </body>
 </html>

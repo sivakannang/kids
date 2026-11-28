@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our Learning World</title>
-<link rel="stylesheet" href="shared/kids.css?v=5">
+<link rel="stylesheet" href="shared/kids.css?v=6">
 <style>
   main { max-width: 1200px; margin: 0 auto; padding: 0 18px 10px; }
   .hello { text-align: center; margin: 4px 0 22px; font-size: 22px; color: var(--muted); }
@@ -76,7 +76,7 @@
 
 <footer>Made with ❤️ for PeriyaKutty &amp; ChinnaKutty</footer>
 
-<script src="shared/kids.js?v=5"></script>
+<script src="shared/kids.js?v=6"></script>
 <script>
 /* =========================================================
    Add a new project here: give it a link (path) to make it
@@ -94,8 +94,8 @@ const SUBJECTS = [
     { emoji: '🎨', name: 'Colours & Shapes', about: 'Learn colours and shapes, then find the red circle!', path: 'little/colours-shapes/index.html' },
     { emoji: '👀', name: 'Sight Words', about: 'the, and, is, I… flash cards, find it, balloon pop', path: 'little/sight-words/index.html' },
     { emoji: '🧱', name: 'Sentence Builder', about: 'Put words together: I see two big red balls!', path: 'little/sentence-builder/index.html' },
-    { emoji: '↔️', name: 'Opposites', about: 'Big and small, hot and cold: learn, find and act them out', path: 'little/opposites/index.html', tag: 'New!' },
-    { emoji: '🐣', name: 'Who Am I?', about: 'Listen to the clues and guess!', path: 'little/who-am-i/index.html', tag: 'New!' },
+    { emoji: '↔️', name: 'Opposites', about: 'Big and small, hot and cold: learn, find and act them out', path: 'little/opposites/index.html' },
+    { emoji: '🐣', name: 'Who Am I?', about: 'Listen to the clues and guess!', path: 'little/who-am-i/index.html' },
     { emoji: '🏃', name: 'Action Words', about: 'Run, jump, eat, sleep: words for doing' },
   ]},
   { id: 'langs', title: '🗣️ Languages: Tamil, Hindi, Kannada', color: 'c-teal', items: [
@@ -106,7 +106,7 @@ const SUBJECTS = [
     { emoji: 'ಕ', name: 'Kannada Vyanjanagalu', about: 'Kannada consonants: ಕ ಖ ಗ… with picture words', path: 'kannada/vyanjanagalu/index.html' },
     { emoji: 'का', name: 'Hindi Matras', about: 'Vowel signs: क का कि की…, and first words', path: 'hindi/matras/index.html' },
     { emoji: 'ಕಾ', name: 'Kannada Kagunita', about: 'Vowel signs: ಕ ಕಾ ಕಿ ಕೀ…, and first words', path: 'kannada/kagunita/index.html' },
-    { emoji: '🗨️', name: 'Everyday Phrases', about: 'Hello, thank you, how are you? in 4 languages', path: 'languages/everyday-phrases/index.html', tag: 'New!' },
+    { emoji: '🗨️', name: 'Everyday Phrases', about: 'Hello, thank you, how are you? in 4 languages', path: 'languages/everyday-phrases/index.html' },
   ]},
   { id: 'english', title: '🔤 English', color: 'c-purple', items: [
     { emoji: '📖', name: 'Common Words', about: 'Class 1 reading word list to print and read together', path: 'english/class-1-basics/common-words.pdf', tag: 'Print' },
@@ -121,7 +121,7 @@ const SUBJECTS = [
     { emoji: 'க்', name: 'Mei Ezhuthukkal', about: 'The 18 Tamil consonants, hard, soft and in-between', path: 'tamil/mei-ezhuthukkal/index.html' },
     { emoji: '🐘', name: 'Tamil Animal Words', about: '33 animals and birds in Tamil', path: 'tamil/animal-words/index.html' },
     { emoji: 'கா', name: 'Uyirmei Letters', about: 'க் + ஆ = கா: how Tamil letters join, and first words', path: 'tamil/uyirmei/index.html' },
-    { emoji: '📜', name: 'Aathichoodi', about: 'Avvaiyar\'s little lines of wisdom, அ to ஃ', path: 'tamil/aathichoodi/index.html', tag: 'New!' },
+    { emoji: '📜', name: 'Aathichoodi', about: 'Avvaiyar\'s little lines of wisdom, அ to ஃ', path: 'tamil/aathichoodi/index.html' },
     { emoji: '📖', name: 'Tamil Stories', about: 'Short stories to read in Tamil' },
   ]},
   { id: 'time', title: '⏰ Time', color: 'c-blue', items: [
@@ -139,7 +139,7 @@ const SUBJECTS = [
     { emoji: '🔟', name: 'Number Bonds', about: 'Pairs that make 10: ten frames and bubble pop', path: 'maths/number-bonds/index.html' },
     { emoji: '✖️', name: 'Times Tables', about: 'Jump along the number line with the frog', path: 'maths/times-tables/index.html' },
     { emoji: '🍕', name: 'Fraction Pizza', about: 'Halves, thirds and quarters: cut, eat and share', path: 'maths/fraction-pizza/index.html' },
-    { emoji: '🔁', name: 'Patterns', about: 'What comes next? 🔴🔵🔴🔵… and number patterns', path: 'maths/patterns/index.html', tag: 'New!' },
+    { emoji: '🔁', name: 'Patterns', about: 'What comes next? 🔴🔵🔴🔵… and number patterns', path: 'maths/patterns/index.html' },
     { emoji: '⚡', name: 'Mental Maths Sprint', about: 'Quick sums against the clock' },
   ]},
   { id: 'measuring', title: '📏 Measuring', color: 'c-orange', items: [
@@ -157,9 +157,12 @@ const SUBJECTS = [
     { emoji: '🌦️', name: 'Weather Watch', about: 'Rain, clouds, wind, rainbows and a weather diary', path: 'science/weather-watch/index.html' },
     { emoji: '🌱', name: 'How Plants Grow', about: 'Grow a seed into a plant, and learn its parts', path: 'science/how-plants-grow/index.html' },
     { emoji: '🫀', name: 'My Body', about: 'Heart, lungs, bones and brain, and count your heartbeat', path: 'science/my-body/index.html' },
+    { emoji: '🚤', name: 'Journey Inside the Body', about: 'Ride a tiny submarine from the mouth to the brain', path: 'science/body-journey/index.html', tag: 'New!' },
+    { emoji: '👶', name: 'How a Baby Grows', about: 'Nine months, from a tiny dot to a baby', path: 'science/baby-grows/index.html', tag: 'New!' },
+    { emoji: '🦠', name: 'Germ Defenders', about: 'How germs spread, how your body fights them, and why we wash our hands', path: 'science/germ-defenders/index.html', tag: 'New!' },
     { emoji: '🌋', name: 'Volcanoes', about: 'Make one erupt, see inside, and find India\'s only active volcano', path: 'science/volcanoes/index.html' },
-    { emoji: '🧲', name: 'Magnets', about: 'Guess and test what sticks, and push and pull', path: 'science/magnets/index.html', tag: 'New!' },
-    { emoji: '♻️', name: 'Recycling Sorter', about: 'Wet, dry or reject? Sort the rubbish!', path: 'science/recycling-sorter/index.html', tag: 'New!' },
+    { emoji: '🧲', name: 'Magnets', about: 'Guess and test what sticks, and push and pull', path: 'science/magnets/index.html' },
+    { emoji: '♻️', name: 'Recycling Sorter', about: 'Wet, dry or reject? Sort the rubbish!', path: 'science/recycling-sorter/index.html' },
     { emoji: '🌾', name: 'Seasons of India', about: 'Summer, monsoon, winter and harvest festivals' },
   ]},
   { id: 'space', title: '🚀 Space', color: 'c-purple', items: [
@@ -169,16 +172,18 @@ const SUBJECTS = [
     { emoji: '💡', name: 'Light Travel', about: 'How fast is light? What is a light year?', path: 'science/light-travel/index.html' },
     { emoji: '✨', name: 'Star Patterns', about: 'Join the stars: Saptarishi, Orion and more', path: 'science/star-patterns/index.html' },
     { emoji: '🌑', name: 'Eclipse!', about: 'Move the Moon to make solar and lunar eclipses', path: 'science/eclipse/index.html' },
+    { emoji: '☀️', name: 'The Sun\'s Journey', about: 'The Sun spins, and the planets spiral after it through space', path: 'science/sun-journey/index.html', tag: 'New!' },
     { emoji: '🪐', name: 'Build a Solar System', about: 'Put the planets in order around the Sun' },
   ]},
   { id: 'universe', title: '🌌 Universe', color: 'c-blue', items: [
     { emoji: '⭐', name: 'Life of a Star', about: 'Stars are born, shine, and change: supernovas and more', path: 'science/life-of-a-star/index.html' },
     { emoji: '⚫', name: 'Black Hole', about: 'Squeeze the Earth until even light can’t escape!', path: 'science/black-hole/index.html' },
-    { emoji: '🔭', name: 'Zoom Out!', about: 'From you all the way out to the whole universe', path: 'science/zoom-out/index.html' },
+    { emoji: '🔭', name: 'Zoom Out!', about: 'From you all the way out to the whole universe, now with moving planets and galaxies', path: 'science/zoom-out/index.html', tag: 'New look!' },
+    { emoji: '🔬', name: 'Zoom In!', about: 'Down to cells, bacteria, viruses, DNA and atoms, plus a microscope lab', path: 'science/zoom-in/index.html', tag: 'New!' },
     { emoji: '🫧', name: 'Many Universes?', about: 'A big “what if…?” story, and make your own universe', path: 'science/many-universes/index.html' },
   ]},
   { id: 'world', title: '🗺️ World', color: 'c-red', items: [
-    { emoji: '🗺️', name: 'States & Countries', about: 'Indian states and countries: capitals, languages and hello!', path: 'world/states-and-countries/index.html', tag: 'New!' },
+    { emoji: '🗺️', name: 'States & Countries', about: 'Indian states and countries: capitals, languages and hello!', path: 'world/states-and-countries/index.html' },
     { emoji: '🪔', name: 'Festivals of India', about: 'Pongal, Diwali, Eid, Christmas and more' },
     { emoji: '🚩', name: 'Flag Quiz', about: 'Flags, countries, capitals and continents', path: 'world/flag-quiz/index.html' },
     { emoji: '🌏', name: 'Continents Puzzle', about: 'Put the 7 continents in their places', path: 'world/continents-puzzle/index.html' },
@@ -220,12 +225,12 @@ const PLAN = {
   kavikuyil: [
     ['hindi/swar', 'hindi/vyanjan', 'hindi/matras', 'kannada/kagunita', 'tamil/uyirmei', 'tamil/aathichoodi', 'languages/everyday-phrases', 'kannada/swaragalu', 'kannada/vyanjanagalu', 'tamil/uyir-ezhuthukkal', 'tamil/mei-ezhuthukkal', 'tamil/animal-words', 'languages/word-explorer', 'tamil/numbers-colours'],
     ['maths/time-words', 'maths/birthday-calendar', 'maths/world-clock', 'maths/money-shop', 'maths/time-ladder'],
-    ['english/word-match', 'english/story-time', 'english/rhyme-time', 'maths/number-bonds', 'maths/times-tables', 'science/weather-watch', 'science/how-plants-grow', 'world/continents-puzzle', 'world/states-and-countries', 'mind/feelings-check-in', 'maths/fraction-pizza', 'maths/patterns', 'science/magnets', 'science/recycling-sorter', 'science/volcanoes', 'science/eclipse', 'mind/gratitude-jar', 'science/planet-jump', 'mind/focus-garden'],
+    ['english/word-match', 'english/story-time', 'english/rhyme-time', 'maths/number-bonds', 'maths/times-tables', 'science/weather-watch', 'science/how-plants-grow', 'world/continents-puzzle', 'world/states-and-countries', 'mind/feelings-check-in', 'maths/fraction-pizza', 'maths/patterns', 'science/magnets', 'science/recycling-sorter', 'science/volcanoes', 'science/eclipse', 'mind/gratitude-jar', 'science/germ-defenders', 'science/body-journey', 'science/zoom-in', 'science/sun-journey', 'science/baby-grows', 'science/planet-jump', 'mind/focus-garden'],
   ],
   prabanjan: [
     ['little/letter-sounds', 'little/blend-it', 'little/trace-it', 'little/sight-words', 'little/opposites'],
     ['little/number-friends', 'maths/counting-fun', 'little/trace-it'],
-    ['little/story-time', 'little/rhyme-and-sing', 'little/sentence-builder', 'little/who-am-i', 'little/picture-talk', 'little/colours-shapes', 'science/animal-homes'],
+    ['little/story-time', 'little/rhyme-and-sing', 'little/sentence-builder', 'little/who-am-i', 'science/germ-defenders', 'little/picture-talk', 'little/colours-shapes', 'science/animal-homes'],
   ],
 }[P.id];
 const allItems = SUBJECTS.flatMap(sub => sub.items.filter(i => i.path));
