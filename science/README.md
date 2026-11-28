@@ -11,7 +11,12 @@
 | [light-travel](light-travel/) | Light speed, looking back in time, and what a light year is |
 | [life-of-a-star](life-of-a-star/) | Star life cycles (Sun-like and massive): nebula to white dwarf, supernova, neutron star, black hole; star colours |
 | [black-hole](black-hole/) | Squeezing the Earth or Sun until escape speed passes light speed; spaghettification; real black holes |
-| [zoom-out](zoom-out/) | Powers-of-ten zoom from her to the observable universe |
+| [zoom-out](zoom-out/) | Smooth powers-of-ten zoom (canvas, `shared/zoomer.js`) from her to the observable universe, with a city at dusk, a lit globe, moving planets, a spinning galaxy and the cosmic web |
+| [zoom-in](zoom-in/) | Zoom into a fingertip: skin, cells, bacteria, a virus, DNA, atoms, the nucleus; plus a Microscope Lab (pond water, curd, onion, leaf, blood, pollen) with focus and magnification |
+| [body-journey](body-journey/) | A tiny submarine ride: mouth, food pipe, stomach, intestine, blood, heart, lungs, brain |
+| [baby-grows](baby-grows/) | How a baby grows month by month (size, weight, fruit comparison, milestones) |
+| [sun-journey](sun-journey/) | Planets orbiting, the Sun's spin (sunspots), the helix path through space, and the Sun's trip round the galaxy |
+| [germ-defenders](germ-defenders/) | Sneeze droplets, germs on hands, getting inside, multiplying, fever, white blood cells and antibodies, recovery, and a 20-second handwashing game |
 | [many-universes](many-universes/) | A "what if" story about the multiverse (clearly an open question) and a make-your-own-universe builder |
 | [animal-homes](animal-homes/) | Where animals live and why |
 | [weather-watch](weather-watch/) | Kinds of weather, the water cycle, dressing for the weather, a weather diary |

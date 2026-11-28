@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a Baby Grows</title>
+<link rel="stylesheet" href="../../shared/kids.css?v=6">
+<style>
+  body { background: linear-gradient(160deg, #ffe5ec 0%, #fde2f3 45%, #e3f2ff 100%); background-attachment: fixed; }
+  #womb { width: 100%; display: block; border-radius: 26px; }
+  .months { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-top: 10px; }
+  .months button { border: none; border-radius: 14px; padding: 6px 0; background: #fff; font-family: inherit; font-weight: 700; font-size: 15px; cursor: pointer; color: var(--ink); box-shadow: 0 3px 0 rgba(0,0,0,.08); }
+  .months button small { display: block; font-size: 20px; }
+  .months button.on { background: var(--pink); color: #fff; transform: translateY(-3px); }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .facts div { background: #fff4f8; border-radius: 16px; padding: 8px; text-align: center; font-size: 14px; color: var(--muted); }
+  .facts b { display: block; font-size: 22px; color: var(--pink); }
+  .big { font-size: 26px; font-weight: 700; color: var(--pink); text-align: center; }
+  .txt { font-size: 19px; line-height: 1.5; } .new { margin-top: 8px; background: #e8defe; border-radius: 14px; padding: 8px 12px; font-size: 17px; }
+  .you { margin-top: 8px; background: #fff3c4; border-radius: 14px; padding: 8px 12px; font-size: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="big">👶</span>
+    <div><h1>How a Baby Grows</h1><small>Nine amazing months, from a tiny dot to a baby, <b data-kid-name>Kavikuyil</b>!</small></div>
+  </div>
+  <div class="badges" data-kids-badges data-home="../../index.html"></div>
+</header>
+
+<main class="split">
+  <div>
+    <section class="card">
+      <canvas id="womb"></canvas>
+      <div class="months" id="months"></div>
+      <div class="row"><button class="btn" id="prev">⬅️</button><button class="btn big pink" id="play">▶️ Watch the baby grow</button><button class="btn" id="next">➡️</button></div>
+    </section>
+  </div>
+  <div>
+    <section class="card">
+      <div class="big" id="mName"></div>
+      <div class="facts" style="margin-top:8px"><div><b id="fSize"></b>long</div><div><b id="fWeight"></b>heavy</div><div><b id="fLike"></b>about as big as</div></div>
+      <div class="txt" id="mTxt" style="margin-top:10px"></div>
+      <div class="new" id="mNew"></div>
+      <div class="you" id="you"></div>
+    </section>
+    <section class="card" data-kuyil></section>
+  </div>
+</main>
+
+<section data-learn></section>
+<footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · Earth &amp; Sky 🌍</footer>
+
+<script src="../../shared/kids.js?v=6"></script>
+<script src="../../shared/zoomer.js?v=6"></script>
+<script>
+const $ = s => document.querySelector(s);
+const K = Kids.name, { glow } = Kids.zoomer;
+const TAU = Math.PI * 2;
+// [month, size, weight, about as big as, picture, what is happening, something new]  (approximate, for children)
+const M = [
+  [1, 'about 0.5 cm', 'less than 1 g', 'a sesame seed', '⚫', 'The baby starts as ONE tiny cell, smaller than a full stop! It splits into 2, then 4, then 8… and keeps growing. By the end of month 1 it is a tiny curled-up shape.', 'The tiny heart starts to form.'],
+  [2, 'about 1.5 cm', 'about 1 g', 'a grape', '🍇', 'The little heart is beating, very fast! Tiny buds grow that will become arms and legs. The head is big compared with the body.', '💓 The heart beats about twice as fast as yours!'],
+  [3, 'about 6 cm', 'about 15 g', 'a lime', '🍋', 'Now it really looks like a little baby! It has fingers and toes, and can open and close its hands.', '✋ Tiny fingerprints are forming, already different from everyone else\'s!'],
+  [4, 'about 12 cm', 'about 100 g', 'a mango', '🥭', 'The baby moves around, stretches, makes faces and can even suck its thumb!', '👍 The baby can suck its thumb.'],
+  [5, 'about 25 cm', 'about 300 g', 'a banana', '🍌', 'The baby can HEAR now: Amma\'s heartbeat, her voice, even music! Amma can feel the first little kicks.', '👂 The baby hears voices. Talk and sing to the baby!'],
+  [6, 'about 30 cm', 'about 600 g', 'a corn cob', '🌽', 'The baby has eyebrows and eyelashes. It gets hiccups sometimes, and it has times for sleeping and times for kicking.', '😴 Sleep time and kick time!'],
+  [7, 'about 37 cm', 'about 1 kg', 'a brinjal', '🍆', 'The baby opens its eyes and can tell when it is light or dark outside. Its brain is growing very fast.', '👀 The eyes open for the first time.'],
+  [8, 'about 42 cm', 'about 2 kg', 'a coconut', '🥥', 'The baby is getting chubby, to keep warm after it is born. It is getting a bit squashed in there now!', '🧸 The baby is getting cosy and chubby.'],
+  [9, 'about 50 cm', 'about 3 kg', 'a small watermelon', '🍉', 'The baby turns head-down, ready to come out into the world. When it is born, it takes its very first breath, and cries "Hello, world!"', '🎉 Ready to be born!'],
+];
+const cv = $('#womb'), ctx = cv.getContext('2d');
+let W = 700, H = 500, month = 1, shown = 1;
+function size() { const dpr = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth || 700; H = Math.round(W * .72); cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+size(); addEventListener('resize', size);
+const skin = '#ffc9a8', skin2 = '#f2a886';
+// the baby, drawn curled up; m is the month (can be in between, like 4.5, while growing)
+function baby(m, t) {
+  const cx = W / 2, cy = H / 2, s = Math.min(W, H) * .0105 * (m < 2 ? 2 + m * 2 : 6 + m * 3.2);
+  if (m < 1.6) { // a little ball of cells
+    const n = Math.min(32, Math.round(Math.pow(2, 1 + m * 3)));
+    for (let i = 0; i < n; i++) { const a = i * 2.4, d = Math.sqrt(i) * s * .18; const g = ctx.createRadialGradient(cx + Math.cos(a) * d - 2, cy + Math.sin(a) * d - 2, 1, cx + Math.cos(a) * d, cy + Math.sin(a) * d, s * .22);
+      g.addColorStop(0, '#fff1e8'); g.addColorStop(1, '#f2a886'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, s * .2, 0, TAU); ctx.fill(); }
+    return;
+  }
+  const bob = Math.sin(t * 1.2) * s * .04, kick = Math.max(0, Math.sin(t * 2.5)) * (m > 4.5 ? .25 : .05);
+  ctx.save(); ctx.translate(cx, cy + bob); ctx.rotate(m > 8.5 ? Math.PI * .85 : -.25 + Math.sin(t * .7) * .05);
+  const headR = s * (m < 3 ? .62 : .5 - (m - 3) * .012);
+  const g = ctx.createRadialGradient(-s * .2, -s * .2, s * .1, 0, 0, s * 1.2); g.addColorStop(0, '#ffe3d1'); g.addColorStop(1, skin2);
+  ctx.fillStyle = g; ctx.strokeStyle = 'rgba(200,120,90,.5)'; ctx.lineWidth = 2;
+  // body, curled like a bean
+  ctx.beginPath(); ctx.ellipse(s * .15, s * .55, s * .55, s * .72, -.5, 0, TAU); ctx.fill();
+  // legs (they kick!)
+  ctx.save(); ctx.translate(s * .45, s * .95); ctx.rotate(-.6 - kick); ctx.beginPath(); ctx.ellipse(0, 0, s * .16 + m * .01 * s, s * .5, 0, 0, TAU); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(s * .1, s * 1.05); ctx.rotate(-1.2 + kick * .5); ctx.beginPath(); ctx.ellipse(0, 0, s * .15 + m * .01 * s, s * .48, 0, 0, TAU); ctx.fill(); ctx.restore();
+  // arm, with the hand near the face (thumb sucking after month 4)
+  ctx.save(); ctx.translate(-s * .1, s * .4); ctx.rotate(m >= 4 ? -2.2 : -1.6); ctx.beginPath(); ctx.ellipse(0, -s * .22, s * .12, s * .38, 0, 0, TAU); ctx.fill(); ctx.restore();
+  // head
+  ctx.beginPath(); ctx.arc(-s * .3, -s * .3, headR, 0, TAU); ctx.fill();
+  if (m >= 3) { // a sleepy face
+    ctx.strokeStyle = '#a0604a'; ctx.lineWidth = Math.max(1.5, s * .03);
+    const ex = -s * .52, ey = -s * .3;
+    if (m >= 7 && Math.sin(t * .5) > 0) { ctx.fillStyle = '#4a2a20'; ctx.beginPath(); ctx.arc(ex, ey, s * .035, 0, TAU); ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(ex, ey, s * .05, .2, Math.PI - .2); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(-s * .62, -s * .12, s * .04, 0, Math.PI); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,140,140,.35)'; ctx.beginPath(); ctx.arc(-s * .48, -s * .15, s * .07, 0, TAU); ctx.fill();
+  }
+  if (m >= 6) { ctx.strokeStyle = 'rgba(120,70,50,.5)'; ctx.lineWidth = 1.5; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(-s * .3, -s * .3, headR * .98, -2.6 + i * .12, -2.5 + i * .12); ctx.stroke(); } }
+  // heart beat glow
+  if (m >= 2) { const beat = Math.pow(Math.max(0, Math.sin(t * 8)), 6); glow(ctx, s * .05, s * .3, s * .22 * (1 + beat), `rgba(255,60,100,${.25 + beat * .45})`); }
+  ctx.restore();
+  // the cord: food and oxygen from Amma
+  ctx.strokeStyle = '#e88aa5'; ctx.lineWidth = Math.max(3, s * .07); ctx.beginPath(); ctx.moveTo(cx + s * .1, cy + s * .5); ctx.bezierCurveTo(cx + s * 1.2, cy + s * .4, cx + W * .2, cy - H * .25, cx + W * .25, cy - H * .32); ctx.stroke();
+}
+function frame(now) {
+  const t = now / 1000;
+  shown += (month - shown) * .05;
+  ctx.clearRect(0, 0, W, H);
+  const bg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * .6); bg.addColorStop(0, '#ffe5ec'); bg.addColorStop(1, '#f7b6c8'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // the womb: a warm, cosy water balloon
+  const wr = Math.min(W, H) * (.22 + shown * .025);
+  const wg = ctx.createRadialGradient(W / 2 - wr * .3, H / 2 - wr * .3, wr * .1, W / 2, H / 2, wr); wg.addColorStop(0, '#fff3e6'); wg.addColorStop(.7, '#ffd0d8'); wg.addColorStop(1, '#e98aa2');
+  ctx.fillStyle = wg; ctx.beginPath(); ctx.ellipse(W / 2, H / 2, wr * 1.05, wr, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(200,80,110,.5)'; ctx.lineWidth = 6; ctx.stroke();
+  // floating bubbles
+  for (let i = 0; i < 14; i++) { const a = i * 1.7 + t * .15, d = wr * (.4 + (i % 5) * .1); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(a) * d, H / 2 + Math.sin(a * 1.3) * d * .8, 3 + (i % 3) * 2, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#d96a8a'; ctx.beginPath(); ctx.ellipse(W / 2 + W * .25, H / 2 - H * .32, 30, 16, .4, 0, TAU); ctx.fill();
+  baby(shown, t);
+  ctx.font = '700 15px Fredoka, sans-serif'; ctx.fillStyle = '#a0405f'; ctx.textAlign = 'center';
+  ctx.fillText('the cord brings food and oxygen from Amma', W / 2 + W * .18, H * .08);
+  ctx.fillText(`Month ${Math.round(shown)}`, W * .12, H * .93);
+  requestAnimationFrame(frame);
+}
+M.forEach(m => { const b = document.createElement('button'); b.innerHTML = `${m[0]}<small>${m[4]}</small>`; b.addEventListener('click', () => show(m[0])); $('#months').appendChild(b); });
+const seen = new Set();
+function show(m) {
+  month = Math.max(1, Math.min(9, m)); seen.add(month); const d = M[month - 1];
+  [...$('#months').children].forEach((b, i) => b.classList.toggle('on', i + 1 === month));
+  $('#mName').textContent = `Month ${month} ${d[4]}`; $('#fSize').textContent = d[1]; $('#fWeight').textContent = d[2]; $('#fLike').textContent = `${d[4]} ${d[3]}`;
+  $('#mTxt').textContent = d[5]; $('#mNew').textContent = '✨ ' + d[6];
+  Kids.sfx.pop(); Kids.speak(Kids.forSpeech(`Month ${month}. The baby is about as big as ${d[3]}. ${d[5]}`), true, .9);
+  ch.check({ month, seen: seen.size });
+}
+let playT = null;
+$('#play').addEventListener('click', () => { clearInterval(playT); show(1); let m = 1; playT = setInterval(() => { m++; if (m > 9) { clearInterval(playT); Kids.confetti(); Kids.sfx.yay(); return; } show(m); }, 6500); });
+$('#prev').addEventListener('click', () => { clearInterval(playT); show(month - 1); });
+$('#next').addEventListener('click', () => { clearInterval(playT); show(month + 1); });
+// a personal note, if a grown-up has entered the child's birthday in Birthday & Calendar
+(() => { const b = Kids.birthday(); if (!b) { $('#you').textContent = `💖 ${K}, you grew like this too, inside Amma, before you were born!`; return; }
+  const s = new Date(b); s.setMonth(s.getMonth() - 9);
+  $('#you').textContent = `💖 ${K}, you grew like this too! You started growing inside Amma around ${s.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })}, and were born on ${b.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}.`; })();
+const ch = Kids.challenges([
+  { ask: 'See the baby when the heart starts beating 💓', hint: 'Tap month 2.', ok: c => c.month === 2, yay: 'A tiny heart, beating fast!' },
+  { ask: 'Find the month when the baby can HEAR 👂', hint: 'Try month 5.', ok: c => c.month === 5, yay: 'The baby can hear Amma\'s voice and songs!' },
+  { ask: 'Watch all 9 months 🍉', hint: 'Press "Watch the baby grow", or tap every month.', ok: c => c.seen >= 9, yay: 'From a tiny dot to a baby, in 9 months!' },
+], { title: 'Growing Expert' });
+Kids.learn({
+  why: ['Every person, you, Amma, Appa, even your teacher, started as one tiny cell, smaller than a dot!',
+    'The baby grows in a cosy, warm place inside Amma called the womb (or uterus). The cord brings the baby food and oxygen from Amma.'],
+  imagine: ['Imagine floating in warm water, hearing Amma\'s heartbeat like a soft drum and her voice like a song. That is what it was like for you before you were born!'],
+  wow: ['A baby grows from one cell to about 2 lakh crore cells in 9 months!', 'Babies can hear in the womb, and newborn babies often know their Amma\'s voice already.', 'Your fingerprints formed before you were born.'],
+  talk: ['Ask Amma or Appa: what was it like when you were growing inside? Did you kick a lot?', 'How much did you weigh when you were born?', 'Why do you think the baby needs 9 whole months?'],
+});
+show(1); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

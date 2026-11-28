@@ -179,3 +179,15 @@ The games now have **two profiles**: Kavikuyil (PeriyaKutty, 1st std) and Praban
 | 👧👦 Both | ♻️ Recycling Sorter | `science/` |
 
 **Coming soon (on the home page):** Action Words · Tamil Stories · Mental Maths Sprint · Seasons of India · Build a Solar System · Festivals of India
+
+## 🌌 Round 7: big visual journeys (✅ done)
+A shared canvas zoom engine (`shared/zoomer.js`) powers the new Zoom Out and Zoom In.
+
+| Game | Where | Discovers |
+|---|---|---|
+| 🔭 Zoom Out! (rebuilt) | `science/` | From you to the observable universe, all animated |
+| 🔬 Zoom In! | `science/` | Cells, bacteria, viruses, DNA, atoms; microscope lab |
+| 🚤 Journey Inside the Body | `science/` | Digestion, blood, heart, lungs, brain |
+| 👶 How a Baby Grows | `science/` | Nine months of growing |
+| ☀️ The Sun's Journey | `science/` | Orbits, the Sun's spin, the helix through space, the galactic year |
+| 🦠 Germ Defenders | `science/` | How germs spread, how the body fights, why we wash hands |
