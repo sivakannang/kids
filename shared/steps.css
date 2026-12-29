@@ -1,0 +1,30 @@
+/* "Ready for Class 1" lessons (used with kids.css and shared/steps.js) */
+.sets { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.sets button { border: 3px solid #eee; background: #fff; border-radius: 18px; padding: 8px 14px; font: 700 18px Fredoka, sans-serif; color: var(--ink); cursor: pointer; }
+.sets button.on { border-color: var(--purple); background: #f1e9ff; }
+.sets small { display: block; font-size: 15px; letter-spacing: 1px; }
+.tip { text-align: center; font-size: 19px; color: var(--muted); margin-top: 10px; }
+.rd { text-align: center; }
+.rd .word { font-size: clamp(54px, 13vw, 130px); font-weight: 700; line-height: 1.15; color: var(--purple); }
+.rd .word i { font-style: normal; cursor: pointer; } .rd .word i.v { color: var(--red); }
+.rd .word.long { font-size: clamp(34px, 6.5vw, 58px); line-height: 1.45; } .rd .word.story { font-size: clamp(25px, 4.2vw, 36px); line-height: 1.7; }
+.rd .word .tw { cursor: pointer; border-radius: 10px; padding: 0 4px; } .rd .word .tw:active, .rd .word .tw.on { background: #ffe08a; }
+.rd .pic { font-size: 88px; line-height: 1.2; min-height: 108px; } .rd .sen { font-size: 28px; min-height: 40px; } .rd .sen b { color: var(--red); } .rd .note { color: var(--muted); font-size: 19px; }
+.q-text { font-size: clamp(28px, 5.5vw, 46px); font-weight: 700; text-align: center; line-height: 1.35; } .q-text u { color: var(--red); text-decoration-style: dashed; }
+.q-pic { font-size: 84px; text-align: center; line-height: 1.2; } .q-story { background: #fffbea; border-radius: 20px; padding: 12px 18px; font-size: 24px; line-height: 1.6; max-width: 560px; margin: 0 auto 10px; }
+.ans { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+.ans button { min-width: 130px; min-height: 92px; border: none; border-radius: 26px; padding: 8px 22px; font: 700 38px Fredoka, sans-serif; color: #fff; cursor: pointer; box-shadow: 0 7px 0 rgba(0,0,0,.18); }
+.ans button:nth-child(3n+1) { background: #ef476f; } .ans button:nth-child(3n+2) { background: #118ab2; } .ans button:nth-child(3n) { background: #7b3fe0; }
+.ans button.p { background: #fff; border: 4px solid #e8defe; font-size: 62px; } .ans button.l { font-size: 25px; }
+.ans button.right { background: #06d6a0; outline: 6px solid #ffd166; } .ans button.wrong { opacity: .3; animation: shake .45s; } .ans button.gone { visibility: hidden; }
+.made { min-height: 74px; text-align: center; font-size: 46px; font-weight: 700; color: var(--purple); border-bottom: 5px dashed #d9ccf5; max-width: 620px; margin: 6px auto 0; } .made.l { font-size: 32px; padding-top: 14px; }
+.quick { font-size: clamp(80px, 20vw, 170px); font-weight: 700; text-align: center; color: var(--purple); min-height: 1.3em; line-height: 1.3; }
+.qstats { display: flex; gap: 20px; justify-content: center; font-size: 24px; font-weight: 700; }
+.path { display: grid; gap: 12px; } .stepc { display: flex; align-items: center; gap: 16px; background: #fff; border-radius: 24px; padding: 14px 18px; text-decoration: none; color: var(--ink); border: 4px solid transparent; box-shadow: 0 5px 0 rgba(0,0,0,.07); }
+.stepc .num { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--purple); color: #fff; font-size: 24px; font-weight: 700; display: grid; place-items: center; } .stepc .e { font-size: 38px; white-space: nowrap; } .stepc b { font-size: 23px; display: block; } .stepc small { font-size: 16px; color: var(--muted); }
+.stepc .st { margin-left: auto; text-align: right; font-weight: 700; font-size: 17px; white-space: nowrap; } .stepc.now { border-color: #ffd166; background: #fffbea; } .stepc.done .num { background: #06a77d; }
+.rep { width: 100%; border-collapse: collapse; font-size: 18px; } .rep td, .rep th { padding: 9px 8px; border-bottom: 2px solid #f0eefa; text-align: left; }
+@media (max-width: 600px) { .stepc { flex-wrap: wrap; gap: 10px; } .stepc .st { margin-left: 56px; } }
+@media print { header, footer, .btn, .no-print, [data-learn] { display: none !important; } body { background: #fff !important; } .card { box-shadow: none; } }
+.ans button.sel { outline: 6px solid #ffd166; }
+a.btn { text-decoration: none; }
