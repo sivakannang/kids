@@ -191,3 +191,6 @@ A shared canvas zoom engine (`shared/zoomer.js`) powers the new Zoom Out and Zoo
 | 👶 How a Baby Grows | `science/` | Nine months of growing |
 | ☀️ The Sun's Journey | `science/` | Orbits, the Sun's spin, the helix through space, the galactic year |
 | 🦠 Germ Defenders | `science/` | How germs spread, how the body fights, why we wash hands |
+
+## 🎒 Round 8: Ready for Class 1 (✅ done)
+An 8-step English course in `ready/` for children finishing UKG: letters, 2-, 3- and 4-letter words, one and many, person words, action words and sentences, plus a readiness check with a report for grown-ups. Uses the family's own word lists from `english/class-1-basics/`.

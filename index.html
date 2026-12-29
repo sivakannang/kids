@@ -77,12 +77,26 @@
 <footer>Made with ❤️ for PeriyaKutty &amp; ChinnaKutty</footer>
 
 <script src="shared/kids.js?v=6"></script>
+<script src="shared/steps-data.js?v=6"></script>
+<script src="shared/steps.js?v=6"></script>
 <script>
 /* =========================================================
    Add a new project here: give it a link (path) to make it
    playable, or leave path out to show it as "coming soon".
    ========================================================= */
 const SUBJECTS = [
+  { id: 'ready', title: '🎒 Ready for Class 1: English, step by step', color: 'c-green', items: [
+    { emoji: '🎒', name: 'Start Here!', about: 'See all 8 steps and your stars', path: 'ready/index.html', tag: 'New!' },
+    { emoji: '🔤', name: '1. Know My Letters', about: 'Big and small letters, sounds, and look-alikes like b and d', path: 'ready/letters/index.html', tag: 'New!' },
+    { emoji: '✌️', name: '2. 2-Letter Words', about: 'at, in, on, he, we… read them at a glance', path: 'ready/two-letters/index.html', tag: 'New!' },
+    { emoji: '🐱', name: '3. 3-Letter Words', about: 'cat, bed, pig, dog, sun: read and spell', path: 'ready/three-letters/index.html', tag: 'New!' },
+    { emoji: '🐸', name: '4. 4-Letter Words', about: 'frog, ship, moon, cake: letters that work as a team', path: 'ready/four-letters/index.html', tag: 'New!' },
+    { emoji: '🐱', name: '5. One and Many', about: 'cat, cats · box, boxes · foot, feet', path: 'ready/one-and-many/index.html', tag: 'New!' },
+    { emoji: '🙋', name: '6. I, You, He, She, They', about: 'First, second and third person words', path: 'ready/i-you-they/index.html', tag: 'New!' },
+    { emoji: '🏃', name: '7. Action Words', about: 'Read run, jump, eat… then do it!', path: 'ready/action-words/index.html', tag: 'New!' },
+    { emoji: '📖', name: '8. Read Sentences', about: 'From "I see a cat." to little stories', path: 'ready/sentences/index.html', tag: 'New!' },
+    { emoji: '✅', name: 'Am I Ready?', about: 'A 5-minute check, with a report for grown-ups', path: 'ready/check/index.html', tag: 'New!' },
+  ]},
   { id: 'little', title: '🧸 ChinnaKutty\'s Corner (LKG)', color: 'c-sun', items: [
     { emoji: '🔤', name: 'Letter Sounds', about: 'Phonics: s a t p i n… and the vowel friends', path: 'little/letter-sounds/index.html' },
     { emoji: '🚂', name: 'Blend It', about: 'Push sounds together: a-t at, c-a-t cat!', path: 'little/blend-it/index.html' },
@@ -96,7 +110,6 @@ const SUBJECTS = [
     { emoji: '🧱', name: 'Sentence Builder', about: 'Put words together: I see two big red balls!', path: 'little/sentence-builder/index.html' },
     { emoji: '↔️', name: 'Opposites', about: 'Big and small, hot and cold: learn, find and act them out', path: 'little/opposites/index.html' },
     { emoji: '🐣', name: 'Who Am I?', about: 'Listen to the clues and guess!', path: 'little/who-am-i/index.html' },
-    { emoji: '🏃', name: 'Action Words', about: 'Run, jump, eat, sleep: words for doing' },
   ]},
   { id: 'langs', title: '🗣️ Languages: Tamil, Hindi, Kannada', color: 'c-teal', items: [
     { emoji: '🗣️', name: 'Word Explorer', about: 'One picture, four languages: English, தமிழ், हिंदी, ಕನ್ನಡ', path: 'languages/word-explorer/index.html' },
@@ -152,14 +165,14 @@ const SUBJECTS = [
   { id: 'earth', title: '🌍 Earth & Sky', color: 'c-green', items: [
     { emoji: '🌍', name: 'Spin the Earth', about: 'Why do we have day and night? Why 24 hours?', path: 'science/spin-the-earth/index.html' },
     { emoji: '☀️', name: 'Around the Sun', about: 'Why is a year 365 days? Why do we have seasons?', path: 'science/around-the-sun/index.html' },
-    { emoji: '🌙', name: 'Moon Phases', about: 'Why the Moon grows for 15 days and shrinks for 15 days: Amavasai to Pournami', path: 'science/moon-phases/index.html', tag: 'New look!' },
+    { emoji: '🌙', name: 'Moon Phases', about: 'Why the Moon grows for 15 days and shrinks for 15 days: Amavasai to Pournami', path: 'science/moon-phases/index.html' },
     { emoji: '🐾', name: 'Animal Homes', about: 'Who lives where? Match animals to their homes', path: 'science/animal-homes/index.html' },
     { emoji: '🌦️', name: 'Weather Watch', about: 'Rain, clouds, wind, rainbows and a weather diary', path: 'science/weather-watch/index.html' },
     { emoji: '🌱', name: 'How Plants Grow', about: 'Grow a seed into a plant, and learn its parts', path: 'science/how-plants-grow/index.html' },
     { emoji: '🫀', name: 'My Body', about: 'Heart, lungs, bones and brain, and count your heartbeat', path: 'science/my-body/index.html' },
-    { emoji: '🚤', name: 'Journey Inside the Body', about: 'Ride a tiny submarine from the mouth to the brain', path: 'science/body-journey/index.html', tag: 'New!' },
-    { emoji: '👶', name: 'How a Baby Grows', about: 'Nine months, from a tiny dot to a baby', path: 'science/baby-grows/index.html', tag: 'New!' },
-    { emoji: '🦠', name: 'Germ Defenders', about: 'How germs spread, how your body fights them, and why we wash our hands', path: 'science/germ-defenders/index.html', tag: 'New!' },
+    { emoji: '🚤', name: 'Journey Inside the Body', about: 'Ride a tiny submarine from the mouth to the brain', path: 'science/body-journey/index.html' },
+    { emoji: '👶', name: 'How a Baby Grows', about: 'Nine months, from a tiny dot to a baby', path: 'science/baby-grows/index.html' },
+    { emoji: '🦠', name: 'Germ Defenders', about: 'How germs spread, how your body fights them, and why we wash our hands', path: 'science/germ-defenders/index.html' },
     { emoji: '🌋', name: 'Volcanoes', about: 'Make one erupt, see inside, and find India\'s only active volcano', path: 'science/volcanoes/index.html' },
     { emoji: '🧲', name: 'Magnets', about: 'Guess and test what sticks, and push and pull', path: 'science/magnets/index.html' },
     { emoji: '♻️', name: 'Recycling Sorter', about: 'Wet, dry or reject? Sort the rubbish!', path: 'science/recycling-sorter/index.html' },
@@ -172,14 +185,14 @@ const SUBJECTS = [
     { emoji: '💡', name: 'Light Travel', about: 'How fast is light? What is a light year?', path: 'science/light-travel/index.html' },
     { emoji: '✨', name: 'Star Patterns', about: 'Join the stars: Saptarishi, Orion and more', path: 'science/star-patterns/index.html' },
     { emoji: '🌑', name: 'Eclipse!', about: 'Move the Moon to make solar and lunar eclipses', path: 'science/eclipse/index.html' },
-    { emoji: '☀️', name: 'The Sun\'s Journey', about: 'The Sun spins, and the planets spiral after it through space', path: 'science/sun-journey/index.html', tag: 'New!' },
+    { emoji: '☀️', name: 'The Sun\'s Journey', about: 'The Sun spins, and the planets spiral after it through space', path: 'science/sun-journey/index.html' },
     { emoji: '🪐', name: 'Build a Solar System', about: 'Put the planets in order around the Sun' },
   ]},
   { id: 'universe', title: '🌌 Universe', color: 'c-blue', items: [
     { emoji: '⭐', name: 'Life of a Star', about: 'Stars are born, shine, and change: supernovas and more', path: 'science/life-of-a-star/index.html' },
     { emoji: '⚫', name: 'Black Hole', about: 'Squeeze the Earth until even light can’t escape!', path: 'science/black-hole/index.html' },
-    { emoji: '🔭', name: 'Zoom Out!', about: 'From you all the way out to the whole universe, now with moving planets and galaxies', path: 'science/zoom-out/index.html', tag: 'New look!' },
-    { emoji: '🔬', name: 'Zoom In!', about: 'Down to cells, bacteria, viruses, DNA and atoms, plus a microscope lab', path: 'science/zoom-in/index.html', tag: 'New!' },
+    { emoji: '🔭', name: 'Zoom Out!', about: 'From you all the way out to the whole universe, now with moving planets and galaxies', path: 'science/zoom-out/index.html' },
+    { emoji: '🔬', name: 'Zoom In!', about: 'Down to cells, bacteria, viruses, DNA and atoms, plus a microscope lab', path: 'science/zoom-in/index.html' },
     { emoji: '🫧', name: 'Many Universes?', about: 'A big “what if…?” story, and make your own universe', path: 'science/many-universes/index.html' },
   ]},
   { id: 'world', title: '🗺️ World', color: 'c-red', items: [
@@ -215,8 +228,8 @@ document.getElementById('kids').innerHTML = Kids.profiles.map(k => `
 
 /* ---------- each child sees their own subjects first ---------- */
 const ORDER = {
-  kavikuyil: ['langs', 'tamil', 'time', 'english', 'numbers', 'measuring', 'earth', 'space', 'universe', 'world', 'mind', 'art', 'little'],
-  prabanjan: ['little', 'numbers', 'english', 'art', 'earth', 'tamil', 'langs', 'world', 'time', 'measuring', 'space', 'universe', 'mind'],
+  kavikuyil: ['langs', 'tamil', 'time', 'english', 'numbers', 'measuring', 'earth', 'space', 'universe', 'world', 'mind', 'art', 'ready', 'little'],
+  prabanjan: ['ready', 'little', 'numbers', 'english', 'art', 'earth', 'tamil', 'langs', 'world', 'time', 'measuring', 'space', 'universe', 'mind'],
 }[P.id];
 SUBJECTS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 
@@ -233,6 +246,12 @@ const PLAN = {
     ['little/story-time', 'little/rhyme-and-sing', 'little/sentence-builder', 'little/who-am-i', 'science/germ-defenders', 'little/picture-talk', 'little/colours-shapes', 'science/animal-homes'],
   ],
 }[P.id];
+// Prabanjan's first game each day is his next unfinished step of "Ready for Class 1" (kept the same all day)
+if (P.id === 'prabanjan') {
+  let step = Kids.store.get('ready.today', {});
+  if (step.day !== Kids.today()) { const n = Steps.next(); step = { day: Kids.today(), key: n ? `ready/${n.id}` : 'ready/sentences' }; Kids.store.set('ready.today', step); }
+  PLAN.unshift([step.key]);
+}
 const allItems = SUBJECTS.flatMap(sub => sub.items.filter(i => i.path));
 const dayNo = Math.floor(new Date(new Date().toDateString()) / 86400000);
 const picks = [...new Set(PLAN.map((pool, k) => pool[(dayNo + k) % pool.length]))];

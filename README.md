@@ -34,6 +34,7 @@ kids/
 ├── art-and-music/
 ├── mind/               focus-garden, goal-ladder, dream-jar, why-jar, imagine-time
 ├── little/             ChinnaKutty's Corner (LKG): letter-sounds, blend-it, trace-it, picture-talk, number-friends, story-time
+├── ready/              Ready for Class 1: 8-step English course and a readiness check
 ├── hindi/, kannada/    swar, swaragalu (vowels)
 └── languages/          word-explorer (English, Tamil, Hindi, Kannada)
 ```
