@@ -70,6 +70,7 @@ const FACES = ['👧', '👦', '🧒', '👧🏽', '👦🏽', '🧒🏽', '🦁
 const myLangs = P.langs || Object.keys(C.LANGS);
 const levelOf = t => (P.levels || {})[t] || P.level || null;                    // null: not chosen yet, so show everything
 const fits = i => { const l = levelOf(i.sec.trackId); return !l || (i.min <= l && l <= i.max); };
+const seeAll = t => !levelOf(t) || !!store.get('view.all', {})[t];                 // "All" only changes what a subject page shows; the child's level stays for today's practice
 const shown = sec => !sec.track || myLangs.includes(sec.track);
 const lv = n => C.LEVELS[n - 1];
 
@@ -128,14 +129,15 @@ const reload = () => { history.replaceState(null, '', location.pathname); locati
 /* ---------- one subject ---------- */
 function subject(s) {
   const secs = s.sections.filter(shown), seen = new Set();
-  const picker = t => { if (seen.has(t)) return ''; seen.add(t); const l = levelOf(t); return `<div class="levels" role="group" aria-label="Level">${C.LEVELS.map(x => `<button data-track="${t}" data-l="${x.n}" class="${l === x.n ? 'on' : ''}" title="${x.can}">${x.e} ${x.name}</button>`).join('')}</div>`; };
-  app.innerHTML = `<section><a class="chip" href="#">⬅️ All subjects</a></section><section style="margin:0"><h2 style="font-size:32px;margin:0">${s.e} ${s.name}</h2><p class="muted" style="margin:4px 0 0">Pick a level: 🌰 is the easiest and 🌳 the hardest.${s.id === 'lang' ? ' Each language has its own level.' : ''}</p></section>` +
-    secs.map(sec => { const g = sec.items.filter(i => i.path), mine = g.filter(fits), rest = g.filter(i => !fits(i)), soon = sec.items.filter(i => !i.path);
+  const picker = t => { if (seen.has(t)) return ''; seen.add(t); const l = seeAll(t) ? 0 : levelOf(t); return `<div class="levels" role="group" aria-label="Level"><button data-track="${t}" data-l="0" class="${l ? '' : 'on'}" title="Every game, at every level">🌈 All</button>${C.LEVELS.map(x => `<button data-track="${t}" data-l="${x.n}" class="${l === x.n ? 'on' : ''}" title="${x.can}">${x.e} ${x.name}</button>`).join('')}</div>`; };
+  app.innerHTML = `<section><a class="chip" href="#">⬅️ All subjects</a></section><section style="margin:0"><h2 style="font-size:32px;margin:0">${s.e} ${s.name}</h2><p class="muted" style="margin:4px 0 0">Tap 🌈 All to see every game, or pick a level: 🌰 is the easiest and 🌳 the hardest.${s.id === 'lang' ? ' Each language has its own level.' : ''}</p></section>` +
+    secs.map(sec => { const g = sec.items.filter(i => i.path), mine = g.filter(i => seeAll(sec.trackId) || fits(i)), rest = g.filter(i => !mine.includes(i)), soon = sec.items.filter(i => !i.path);
       return `<section style="margin:0"><div class="sechead"><h2>${sec.name}</h2>${picker(sec.trackId)}</div>${mine.length ? tiles(mine) : g.length ? '<p class="muted">Nothing at this level yet. Peek under "Explore more"!</p>' : '<p class="muted">New games are on their way.</p>'}
         ${rest.length ? `<details><summary>🔭 Explore more (${rest.length})</summary>${tiles(rest)}</details>` : ''}${soon.length ? `<details ${g.length ? '' : 'open'}><summary>🔒 Coming soon (${soon.length})</summary>${tiles(soon)}</details>` : ''}</section>`; }).join('');
   app.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { Kids.sfx.pop(); const y = scrollY;
-    P.levels = { ...(P.levels || {}), [b.dataset.track]: +b.dataset.l };
-    if (Kids.named) Kids.saveChild({ id: P.id, name: P.name, levels: P.levels }); else store.set('levels', P.levels);
+    const t = b.dataset.track, l = +b.dataset.l; store.set('view.all', { ...store.get('view.all', {}), [t]: !l });
+    if (l) P.levels = { ...(P.levels || {}), [t]: l };
+    if (!l) { /* the level is kept */ } else if (Kids.named) Kids.saveChild({ id: P.id, name: P.name, levels: P.levels }); else store.set('levels', P.levels);
     subject(s); scrollTo(0, y); }));
 }
 
