@@ -4,7 +4,7 @@ Learn chess in five small steps. Levels 🌿 to 🌳.
 
 | Tab | What it teaches |
 |---|---|
-| Meet the Pieces | How each piece moves, by collecting stars (3 levels each) |
+| Meet the Pieces | How each piece moves, by collecting apples (3 levels each). The pawn takes black pawns diagonally and walks to a flag |
 | Pawn Battle | A real contest with pawns only: first across wins |
 | Check! | Escaping check, and telling check, checkmate and stalemate apart |
 | Puzzles | 24 "checkmate in one" puzzles, each with exactly one answer |
