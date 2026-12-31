@@ -1,4 +1,4 @@
-# 🧸 ChinnaKutty's Corner (LKG)
+# 🧸 Little Learners
 
 Games for little learners who can't read yet: everything is spoken aloud, buttons are big, and there is lots of praise.
 They use `shared/little.js` (letter sounds, big choices, the "🎤 I said it!" button: no microphone, a grown-up listens).

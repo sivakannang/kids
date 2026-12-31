@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Story Time · Read Along</title>
-<link rel="stylesheet" href="../../shared/kids.css?v=6">
+<link rel="stylesheet" href="../../shared/kids.css?v=7">
 <style>
   .shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
   .book { border: none; border-radius: 22px; padding: 16px 10px; cursor: pointer; font-family: inherit; color: #fff; font-size: 19px; font-weight: 700; box-shadow: 0 6px 0 rgba(0,0,0,.15); position: relative; }
@@ -25,7 +25,7 @@
 <header>
   <div class="logo">
     <span class="big">📚</span>
-    <div><h1>Story Time</h1><small>Read along, tap any word to hear it, <b data-kid-name>Kavikuyil</b>!</small></div>
+    <div><h1>Story Time</h1><small>Read along, tap any word to hear it, <b data-kid-name>Kid</b>!</small></div>
   </div>
   <div class="badges" data-kids-badges data-home="../../index.html"></div>
 </header>
@@ -58,9 +58,9 @@
 </main>
 
 <section data-learn></section>
-<footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · English 🔤</footer>
+<footer>Made with ❤️ for <span data-kid-name>Kid</span> · English 🔤</footer>
 
-<script src="../../shared/kids.js?v=6"></script>
+<script src="../../shared/kids.js?v=7"></script>
 <script>
 const $ = s => document.querySelector(s);
 const K = Kids.name, N = Kids.nick;
@@ -106,10 +106,10 @@ const BOOKS = [
     ['🏡🌃', `One night, ${K} looked out of the window.`],
     ['💫🌳', 'A little star fell down, down, down into the garden!'],
     ['⭐😢', `"I am lost," said the star. "I want to go home to the sky."`],
-    ['👧🤔', `${K} thought and thought. "I know! We can ask the wind to help."`],
+    [`${Kids.profile.emoji}🤔`, `${K} thought and thought. "I know! We can ask the wind to help."`],
     ['🌬️🪁⭐', `The wind blew a big kite up high. The star held on tight.`],
     ['⭐🌌', 'Up and up it went, back to the sky with its star family.'],
-    ['⭐😉👧', `Now, every night, one star twinkles extra bright for ${K}. Can you find it?`],
+    [`⭐😉${Kids.profile.emoji}`, `Now, every night, one star twinkles extra bright for ${K}. Can you find it?`],
   ], q: [['Where did the star fall?', ['Into the garden', 'Into the sea', 'Onto a bus'], 0], ['Who helped the star go home?', ['The wind and a kite', 'A fish', 'A train'], 0], ['What does the star do every night now?', [`It twinkles for ${K}`, 'It sleeps', 'It hides'], 0]] },
   { id: 'seed', e: '🌱', n: 'The Patient Seed', d: 'Waiting is part of growing', c: ['#80b918', '#2b9348'], pages: [
     ['🌰', 'A little seed lay under the soil. It was dark and quiet.'],

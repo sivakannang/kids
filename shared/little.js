@@ -1,5 +1,5 @@
 /* =========================================================
-   Helpers for the little learners' games (ChinnaKutty's Corner).
+   Helpers for the little learners' games .
    Load after kids.js:  <script src="../../shared/little.js"></script>
    ========================================================= */
 (function () {

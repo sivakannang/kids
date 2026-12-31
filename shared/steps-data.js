@@ -1,6 +1,6 @@
 /* =========================================================
    "Ready for Class 1": the words, sentences and questions for every step.
-   What a child finishing UKG / Senior KG should know before 1st standard.
+   What a child should know before starting 1st standard.
    Used by shared/steps.js (the lesson pages in ready/) and by the readiness check.
 
    A step  = { id, e, name, about, goal, sets: [...] }
