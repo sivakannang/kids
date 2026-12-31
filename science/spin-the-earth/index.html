@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spin the Earth</title>
-<link rel="stylesheet" href="../../shared/kids.css?v=6">
+<link rel="stylesheet" href="../../shared/kids.css?v=7">
 <script src="../../shared/vendor/d3.min.js"></script>
 <script src="../../shared/vendor/topojson-client.min.js"></script>
 <script src="../../shared/vendor/countries-110m.js"></script>
@@ -61,7 +61,7 @@
 <header>
   <div class="logo">
     <span class="big">🌍</span>
-    <div><h1>Spin the Earth</h1><small>Why do we have day and night, <b data-kid-name>Kavikuyil</b>? Why 24 hours?</small></div>
+    <div><h1>Spin the Earth</h1><small>Why do we have day and night, <b data-kid-name>Kid</b>? Why 24 hours?</small></div>
   </div>
   <div class="badges" data-kids-badges data-home="../../index.html"></div>
 </header>
@@ -95,7 +95,7 @@
 
   <div class="col">
     <section class="card sky-card">
-      <h2>🏡 The sky over <span data-kid-name>Kavikuyil</span>'s home in Bangalore</h2>
+      <h2>🏡 The sky over <span data-kid-name>Kid</span>'s home in Bangalore</h2>
       <svg id="sky" viewBox="0 0 400 250" aria-label="The sky in Bangalore"></svg>
       <div class="now-row">
         <svg id="clock" viewBox="0 0 200 200" aria-label="Clock"></svg>
@@ -152,9 +152,9 @@
   </div>
 </section>
 
-<footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · Part of the Curiosity Journey 🌌</footer>
+<footer>Made with ❤️ for <span data-kid-name>Kid</span> · Part of the Curiosity Journey 🌌</footer>
 
-<script src="../../shared/kids.js?v=6"></script>
+<script src="../../shared/kids.js?v=7"></script>
 <script>
 /* =========================================================
    Setup & helpers
@@ -338,7 +338,7 @@ function renderSpace() {
     const lh = localHour(o.c.lon, h);
     place(o, `${o.c.flag} ${o.c.name} ${lh >= 6 && lh < 18 ? '☀️' : '🌙'}`);
   }
-  place(geo.home, `👧 ${Kids.name}'s home`);
+  place(geo.home, `${Kids.profile.emoji} ${Kids.name}'s home`);
 }
 
 /* =========================================================
@@ -359,13 +359,13 @@ function buildSky() {
   el('circle', { r: 22, fill: 'url(#sunBall)' }, skyEls.sun);
   skyEls.moon = el('text', { 'font-size': 34, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, sky);
   skyEls.moon.textContent = '🌙';
-  // ground, home, tree and Kavikuyil
+  // ground, home, tree and the child
   el('path', { d: 'M0 200 Q100 175 200 195 T400 190 V250 H0 Z', fill: '#7bd389' }, sky);
   el('path', { d: 'M0 215 Q120 200 240 215 T400 212 V250 H0 Z', fill: '#5bbf6c' }, sky);
   const emo = (x, y, s, t) => { const e = el('text', { x, y, 'font-size': s, 'text-anchor': 'middle' }, sky); e.textContent = t; return e; };
   emo(60, 212, 54, '🌳');
   emo(310, 215, 60, '🏠');
-  skyEls.kid = emo(205, 228, 40, '👧');
+  skyEls.kid = emo(205, 228, 40, Kids.profile.emoji);
   skyEls.dark = el('rect', { x: 0, y: 160, width: 400, height: 90, fill: '#050822', opacity: 0 }, sky);
   emo(28, 30, 14, 'EAST').setAttribute('fill', '#fff');
   emo(372, 30, 14, 'WEST').setAttribute('fill', '#fff');
@@ -395,7 +395,7 @@ function renderSky() {
   skyEls.stars.setAttribute('opacity', clamp(-e * 3, 0, 1));
   skyEls.dark.setAttribute('opacity', clamp(-e * 1.2, 0, .55));
   const asleep = h < 5.5 || h >= 21.5;
-  skyEls.kid.textContent = asleep ? '😴' : '👧';
+  skyEls.kid.textContent = asleep ? '😴' : Kids.profile.emoji;
 }
 
 const clockEls = {};

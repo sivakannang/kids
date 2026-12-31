@@ -9,18 +9,13 @@
 ## Family Members (Your Family)
 
 ```
-Siva      Kavi        Kavikuyil
-Prabanjan Gayathri
+(write your family's names here)
+________   ________   ________
 ```
 
 ### Read Aloud
 
-Say each name clearly:
-- **Siva** - (First name)
-- **Kavi** - (Name)
-- **Kavikuyil** - (Name)
-- **Prabanjan** - (Name)
-- **Gayathri** - (Name)
+Point to each name and say it clearly.
 
 ### Family Roles
 
@@ -39,11 +34,11 @@ appa   amma   brother   sister   me   you
 ### Small Sentences Using Family Names
 
 ```
-Siva is appa.
-Gayathri is amma.
-Kavi is brother.
-Kavikuyil is sister.
-I am me. (I am Kavi / I am Kavikuyil)
+________ is appa.
+________ is amma.
+________ is brother.
+________ is sister.
+I am me. (I am ________)
 You are smart.
 ```
 
@@ -148,7 +143,7 @@ Your appa is strong.
 
 **Names:**
 ```
-Siva  Kavi  Kavikuyil  Prabanjan  Gayathri
+________  ________  ________
 ```
 
 **Roles:**
@@ -179,10 +174,10 @@ my  your  his  her  our
 
 **Part 1:**
 ```
-Siva is appa.
-Gayathri is amma.
-Kavi is my brother.
-Kavikuyil is my sister.
+________ is appa.
+________ is amma.
+________ is my brother.
+________ is my sister.
 I love my family.
 ```
 

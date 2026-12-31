@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>States &amp; Countries</title>
-<link rel="stylesheet" href="../../shared/kids.css?v=6">
+<link rel="stylesheet" href="../../shared/kids.css?v=7">
 <script src="../../shared/vendor/d3.min.js"></script>
 <script src="../../shared/vendor/topojson-client.min.js"></script>
 <script src="../../shared/vendor/countries-110m.js"></script>
@@ -29,7 +29,7 @@
 <header>
   <div class="logo">
     <span class="big">🗺️</span>
-    <div><h1>States &amp; Countries</h1><small>Places, capitals and languages, <b data-kid-name>Kavikuyil</b>!</small></div>
+    <div><h1>States &amp; Countries</h1><small>Places, capitals and languages, <b data-kid-name>Kid</b>!</small></div>
   </div>
   <div class="badges" data-kids-badges data-home="../../index.html"></div>
 </header>
@@ -62,9 +62,9 @@
 </main>
 
 <section data-learn></section>
-<footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · World 🗺️</footer>
+<footer>Made with ❤️ for <span data-kid-name>Kid</span> · World 🗺️</footer>
 
-<script src="../../shared/kids.js?v=6"></script>
+<script src="../../shared/kids.js?v=7"></script>
 <script>
 const $ = s => document.querySelector(s);
 const R = Kids.rand, shuffle = Kids.shuffle, el = Kids.svgEl, K = Kids.name;
@@ -80,7 +80,7 @@ const IN = [
   ['Haryana', 'Chandigarh', 'Hindi', 'Namaste', '🌾 Farms and champion wrestlers 🤼', 30.73, 76.86],
   ['Himachal Pradesh', 'Shimla', 'Hindi', 'Namaste', '🍎 Apples and snowy mountains', 31.10, 77.17],
   ['Jharkhand', 'Ranchi', 'Hindi', 'Namaste', '💦 Waterfalls and minerals', 23.34, 85.31],
-  ['Karnataka', 'Bengaluru', 'Kannada', 'Namaskara', '🏰 Mysore Palace and silk saris (we live here!)', 12.97, 77.59],
+  ['Karnataka', 'Bengaluru', 'Kannada', 'Namaskara', '🏰 Mysore Palace and silk saris', 12.97, 77.59],
   ['Kerala', 'Thiruvananthapuram', 'Malayalam', 'Namaskaram', '🌴 Backwaters and snake-boat races 🚣', 8.52, 76.94],
   ['Madhya Pradesh', 'Bhopal', 'Hindi', 'Namaste', '🐅 Tiger forests like Kanha', 23.26, 77.41],
   ['Maharashtra', 'Mumbai', 'Marathi', 'Namaskar', '🎬 Films and the Ajanta caves', 19.08, 72.88],
@@ -92,7 +92,7 @@ const IN = [
   ['Punjab', 'Chandigarh', 'Punjabi', 'Sat Sri Akal', '🌾 Golden wheat fields and the Golden Temple', 30.73, 76.70],
   ['Rajasthan', 'Jaipur', 'Hindi (and Rajasthani)', 'Khamma ghani', '🐪 Deserts, camels and huge forts', 26.91, 75.79],
   ['Sikkim', 'Gangtok', 'Nepali', 'Namaste', '🏔️ Kanchenjunga, India\'s highest mountain', 27.33, 88.61],
-  ['Tamil Nadu', 'Chennai', 'Tamil', 'Vanakkam', '🛕 Temples, jasmine flowers and Bharatanatyam (our family\'s home state!)', 13.08, 80.27],
+  ['Tamil Nadu', 'Chennai', 'Tamil', 'Vanakkam', '🛕 Temples, jasmine flowers and Bharatanatyam', 13.08, 80.27],
   ['Telangana', 'Hyderabad', 'Telugu', 'Namaskaram', '🕌 The Charminar and biryani', 17.39, 78.49],
   ['Tripura', 'Agartala', 'Bengali (and Kokborok)', 'Nomoshkar', '🏯 The white Ujjayanta Palace', 23.83, 91.29],
   ['Uttar Pradesh', 'Lucknow', 'Hindi', 'Namaste', '🕌 The Taj Mahal in Agra', 26.85, 80.95],
@@ -210,8 +210,8 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
   if (b.dataset.tab === 'quiz' && !quizOn) { quizOn = true; startQuiz(); }
 }));
 const ch = Kids.challenges([
-  { ask: 'Find our state, Karnataka, where we live 🏠', hint: 'It is in the south. Look for Bengaluru.', ok: c => c.state === 'Karnataka', yay: 'Karnataka! Capital Bengaluru, language Kannada. Namaskara!' },
-  { ask: 'Find our family\'s home state, Tamil Nadu 🌺', hint: 'It is in the south-east, by the sea. Look for Chennai.', ok: c => c.state === 'Tamil Nadu', yay: 'Tamil Nadu! Capital Chennai. Vanakkam!' },
+  { ask: 'Find the state or union territory where YOU live 🏠', hint: 'Tap its name in the list, or its dot on the map. Ask a grown-up if you are not sure!', ok: c => !!c.state, yay: c => `${c.state}! Now you know its capital and its language.` },
+  { ask: 'Find Tamil Nadu, the land of big temples 🛕', hint: 'It is in the south-east, by the sea. Look for Chennai.', ok: c => c.state === 'Tamil Nadu', yay: 'Tamil Nadu! Capital Chennai. Vanakkam!' },
   { ask: 'Visit 10 states or union territories 🇮🇳', hint: 'Tap names in the list or dots on the map.', ok: c => c.seenIn >= 10, yay: 'Ten places across India!' },
   { ask: 'Find a country where people also speak Tamil 🌏', hint: 'Look at India\'s neighbours, and a little island country far to the south-east.', ok: c => c.country === 'Sri Lanka' || c.country === 'Singapore', yay: c => `Yes! People speak Tamil in ${c.country} too!` },
   { ask: 'Visit a country on every continent 🌍', hint: 'Open Countries of the World and try each group.', ok: c => c.conts >= 6, yay: 'You travelled the whole world!' },

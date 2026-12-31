@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phonics Fun</title>
-<link rel="stylesheet" href="../../shared/kids.css?v=6">
+<link rel="stylesheet" href="../../shared/kids.css?v=7">
 <style>
   .abc { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; }
   .tile { border: none; border-radius: 18px; padding: 8px 4px; cursor: pointer; font-family: inherit; color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.15); transition: transform .12s; }
@@ -28,7 +28,7 @@
 <header>
   <div class="logo">
     <span class="big">🔊</span>
-    <div><h1>Phonics Fun</h1><small>A says a, as in apple! Letters and their sounds, <b data-kid-name>Kavikuyil</b></small></div>
+    <div><h1>Phonics Fun</h1><small>A says a, as in apple! Letters and their sounds, <b data-kid-name>Kid</b></small></div>
   </div>
   <div class="badges" data-kids-badges data-home="../../index.html"></div>
 </header>
@@ -60,13 +60,13 @@
 </main>
 
 <section data-learn></section>
-<footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · Class 1 English 📖</footer>
+<footer>Made with ❤️ for <span data-kid-name>Kid</span> · Class 1 English 📖</footer>
 
-<script src="../../shared/kids.js?v=6"></script>
+<script src="../../shared/kids.js?v=7"></script>
 <script>
 const $ = s => document.querySelector(s);
 const R = Kids.rand, shuffle = Kids.shuffle;
-// [letter, picture word, picture, sound at the END?, sound], from the shared phonics table (same sounds as ChinnaKutty's games)
+// [letter, picture word, picture, sound at the END?, sound], from the shared phonics table (the same sounds as the little learners' games)
 const ABC = Object.entries(Kids.phonics).map(([l, [snd, word, pic]]) => [l.toUpperCase(), word, pic, l === 'x', snd]);
 const COLORS = ['#ef476f','#ff9f1c','#ffca3a','#8ac926','#06d6a0','#118ab2','#4267ac','#9b5de5','#f15bb5'];
 const seen = new Set();
@@ -135,8 +135,10 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
   if (b.dataset.tab === 'find' && !fd.target) newFind();
 }));
 
+// the first letter of the child's name (A if the name is not in English letters)
+const FIRST = /^[a-z]/i.test(Kids.name) ? Kids.name[0].toUpperCase() : 'A', NAMED = /^[a-z]/i.test(Kids.name);
 const ch = Kids.challenges([
-  { ask: `Tap the FIRST letter of your name: ${Kids.name[0]}!`, hint: `Find ${Kids.name[0]}.`, ok: c => c.tap === Kids.name[0], yay: `${Kids.name[0]} is for ${Kids.name}! 🌟` },
+  { ask: NAMED ? `Tap the FIRST letter of your name: ${FIRST}!` : 'Tap the very first letter, A!', hint: `Find ${FIRST}.`, ok: c => c.tap === FIRST, yay: NAMED ? `${FIRST} is for ${Kids.name}! 🌟` : 'A is for apple! 🌟' },
   { ask: 'Tap 10 different letters and listen to them 🔤', hint: 'Tap any letters on the alphabet board.', ok: c => c.seen >= 10, yay: 'Ten letters, ten sounds!' },
   { ask: 'Tap ALL 26 letters, from A to Z! 🏆', hint: 'Keep going until every letter has a yellow ring.', ok: c => c.seen >= 26, yay: 'You heard the whole alphabet!' },
   { ask: 'Play First Sound and get one right 🍎', hint: 'Open the First Sound tab.', ok: c => c.quiz, yay: 'You can hear the first sound in a word!' },

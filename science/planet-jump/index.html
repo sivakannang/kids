@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planet Jump</title>
-<link rel="stylesheet" href="../../shared/kids.css?v=6">
+<link rel="stylesheet" href="../../shared/kids.css?v=7">
 <style>
   main.layout {
     display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
@@ -58,7 +58,7 @@
 <header>
   <div class="logo">
     <span class="big">🪐</span>
-    <div><h1>Planet Jump</h1><small>How high can <b data-kid-name>Kavikuyil</b> jump on other worlds?</small></div>
+    <div><h1>Planet Jump</h1><small>How high can <b data-kid-name>Kid</b> jump on other worlds?</small></div>
   </div>
   <div class="badges" data-kids-badges data-home="../../index.html"></div>
 </header>
@@ -136,9 +136,9 @@
   </div>
 </section>
 
-<footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · Part of the Curiosity Journey 🌌</footer>
+<footer>Made with ❤️ for <span data-kid-name>Kid</span> · Part of the Curiosity Journey 🌌</footer>
 
-<script src="../../shared/kids.js?v=6"></script>
+<script src="../../shared/kids.js?v=7"></script>
 <script>
 const $ = s => document.querySelector(s);
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -271,7 +271,7 @@ function drawWorld() {
   ref(2, '🚪 top of a door (2 m)');
   ref(5, '🦒 top of a giraffe (5 m)');
 
-  S.hero.textContent = w.home ? '👧' : '🧑‍🚀';
+  S.hero.textContent = w.home ? Kids.profile.emoji : '🧑‍🚀';
   S.peak.setAttribute('opacity', 0);
   drawHero();
 }

@@ -1,6 +1,6 @@
 # 🌌 The Curiosity Journey
 
-The goal is for Kavikuyil to ask **why, what and how**, to **imagine** and picture ideas in her mind, and to learn **focus, goals and dreams**. Maths and science should feel like an adventure, not a lesson.
+The goal is for every child to ask **why, what and how**, to **imagine** and picture ideas in their mind, and to learn **focus, goals and dreams**. Maths and science should feel like an adventure, not a lesson.
 
 The journeys build on each other, from things she can touch and feel to things she can only imagine:
 
@@ -61,7 +61,7 @@ She earns ⭐ for trying and exploring, not only for right answers, so curiosity
 |---|---|---|---|
 | 17 | **Life of a Star** | Stars are suns; they are born, shine and change (red giant, white dwarf) | ✅ Done |
 | 18 | **Black Hole** | Uses the Cannon Hill game: squeeze a planet smaller and heavier until even **light** can't escape | ✅ Done |
-| 19 | **Zoom Out!** | Kavikuyil → house → Bangalore → India → Earth → Solar System → Milky Way → **universe** | ✅ Done |
+| 19 | **Zoom Out!** | The child → house → Bangalore → India → Earth → Solar System → Milky Way → **universe** | ✅ Done |
 | 20 | **Imagine: Many Universes?** | A dreamy "what if" story; we explain that scientists are still wondering, so it's a big open question | ✅ Done |
 
 ## 🧠 Growing Me (`mind/`): focus, goals, dreams, imagination
@@ -100,20 +100,20 @@ Big ideas (black holes, light years, many universes) come later, but they're bui
 ---
 
 ## 👧👦 Round 3: two learners (✅ done)
-The games now have **two profiles**: Kavikuyil (PeriyaKutty, 1st std) and Prabanjan (ChinnaKutty, LKG). Each has their own stars and saved work, and the home page shows **3 practice games a day** for each child, with a daily streak.
+The games now have **two profiles**: an older and a younger child. Each has their own stars and saved work, and the home page shows **3 practice games a day** for each child, with a daily streak.
 
 | For | Game | Where | She/he discovers |
 |---|---|---|---|
-| 👦 Prabanjan | 🔤 Letter Sounds | `little/` | Phonics and vowel friends |
-| 👦 Prabanjan | 🚂 Blend It | `little/` | Blending 2- and 3-letter words |
-| 👦 Prabanjan | ✍️ Trace It | `little/` | Writing letters and numbers |
-| 👦 Prabanjan | 🖼️ Picture Talk | `little/` | New words, listening, describing pictures |
-| 👦 Prabanjan | 🔢 Number Friends | `little/` | Numbers 1–10 |
-| 👦 Prabanjan | 📚 Story Time | `little/` | Stories, morals, questions |
-| 👧 Kavikuyil | 🗣️ Word Explorer | `languages/` | English, Tamil, Hindi, Kannada words |
-| 👧 Kavikuyil | अ Hindi Swar | `hindi/` | Hindi vowels |
-| 👧 Kavikuyil | ಅ Kannada Swaragalu | `kannada/` | Kannada vowels |
-| 👧 Kavikuyil | 🗓️ Time Words | `maths/` | Yesterday, next week… |
+| 🌱 Younger | 🔤 Letter Sounds | `little/` | Phonics and vowel friends |
+| 🌱 Younger | 🚂 Blend It | `little/` | Blending 2- and 3-letter words |
+| 🌱 Younger | ✍️ Trace It | `little/` | Writing letters and numbers |
+| 🌱 Younger | 🖼️ Picture Talk | `little/` | New words, listening, describing pictures |
+| 🌱 Younger | 🔢 Number Friends | `little/` | Numbers 1–10 |
+| 🌱 Younger | 📚 Story Time | `little/` | Stories, morals, questions |
+| 🌳 Older | 🗣️ Word Explorer | `languages/` | English, Tamil, Hindi, Kannada words |
+| 🌳 Older | अ Hindi Swar | `hindi/` | Hindi vowels |
+| 🌳 Older | ಅ Kannada Swaragalu | `kannada/` | Kannada vowels |
+| 🌳 Older | 🗓️ Time Words | `maths/` | Yesterday, next week… |
 
 **Next ideas:** built in Round 4 (below).
 
@@ -122,24 +122,24 @@ The games now have **two profiles**: Kavikuyil (PeriyaKutty, 1st std) and Praban
 ## 🌈 Round 4: every "coming soon" game (✅ done)
 | For | Game | Where | Discovers |
 |---|---|---|---|
-| 👦 Prabanjan | 🎵 Rhyme & Sing | `little/` | Original action songs, rhyming pairs |
-| 👦 Prabanjan | 🎨 Colours & Shapes | `little/` | Colours, shapes, "find the red circle" |
-| 👧 Kavikuyil | क Hindi Vyanjan | `hindi/` | Hindi consonants |
-| 👧 Kavikuyil | ಕ Kannada Vyanjanagalu | `kannada/` | Kannada consonants |
-| 👧 Kavikuyil | க் Mei Ezhuthukkal | `tamil/` | The 18 Tamil consonants |
-| 👧 Kavikuyil | 🐘 Tamil Animal Words | `tamil/` | Animal names in Tamil |
-| 👧 Kavikuyil | 📚 Story Time | `english/` | Reading along, comprehension |
-| 👧 Kavikuyil | 🔁 Rhyme Time | `english/` | Word families and rhymes |
-| 👧 Kavikuyil | 🔷 Shapes Hunt | `maths/` | 2D and 3D shapes, sides and corners |
-| 👧 Kavikuyil | 🔟 Number Bonds | `maths/` | Pairs that make 5, 10, 20 |
-| 👧 Kavikuyil | ✖️ Times Tables | `maths/` | Skip counting, equal groups |
-| 👧 Kavikuyil | 🌡️ Hot & Cold | `maths/` | Temperature and thermometers |
+| 🌱 Younger | 🎵 Rhyme & Sing | `little/` | Original action songs, rhyming pairs |
+| 🌱 Younger | 🎨 Colours & Shapes | `little/` | Colours, shapes, "find the red circle" |
+| 🌳 Older | क Hindi Vyanjan | `hindi/` | Hindi consonants |
+| 🌳 Older | ಕ Kannada Vyanjanagalu | `kannada/` | Kannada consonants |
+| 🌳 Older | க் Mei Ezhuthukkal | `tamil/` | The 18 Tamil consonants |
+| 🌳 Older | 🐘 Tamil Animal Words | `tamil/` | Animal names in Tamil |
+| 🌳 Older | 📚 Story Time | `english/` | Reading along, comprehension |
+| 🌳 Older | 🔁 Rhyme Time | `english/` | Word families and rhymes |
+| 🌳 Older | 🔷 Shapes Hunt | `maths/` | 2D and 3D shapes, sides and corners |
+| 🌳 Older | 🔟 Number Bonds | `maths/` | Pairs that make 5, 10, 20 |
+| 🌳 Older | ✖️ Times Tables | `maths/` | Skip counting, equal groups |
+| 🌳 Older | 🌡️ Hot & Cold | `maths/` | Temperature and thermometers |
 | 👧👦 Both | 🌦️ Weather Watch | `science/` | Weather, the water cycle |
 | 👧👦 Both | 🌱 How Plants Grow | `science/` | What plants need, plant parts |
 | 👧👦 Both | 🫀 My Body | `science/` | Organs, heartbeat |
-| 👧 Kavikuyil | ✨ Star Patterns | `science/` | Constellations |
-| 👧 Kavikuyil | 🌏 Continents Puzzle | `world/` | The 7 continents |
-| 👧 Kavikuyil | 🏛️ Famous Landmarks | `world/` | World wonders and where they are |
+| 🌳 Older | ✨ Star Patterns | `science/` | Constellations |
+| 🌳 Older | 🌏 Continents Puzzle | `world/` | The 7 continents |
+| 🌳 Older | 🏛️ Famous Landmarks | `world/` | World wonders and where they are |
 | 👧👦 Both | 🎨 Colour Mixing | `art-and-music/` | Paint and light mixing |
 | 👧👦 Both | 🥁 Rhythm Game | `art-and-music/` | Rhythm, timing, making beats |
 | 👧👦 Both | 😊 Feelings Check-in | `mind/` | Naming and handling feelings |
@@ -152,14 +152,14 @@ The games now have **two profiles**: Kavikuyil (PeriyaKutty, 1st std) and Praban
 
 | For | Game | Where | Discovers |
 |---|---|---|---|
-| 👦 Prabanjan | 👀 Sight Words | `little/` | I, the, is, and… by sight |
-| 👦 Prabanjan | 🧱 Sentence Builder | `little/` | Describing sentences that draw a picture |
-| 👧 Kavikuyil | का Hindi Matras | `hindi/` | Vowel signs and first Hindi words |
-| 👧 Kavikuyil | ಕಾ Kannada Kagunita | `kannada/` | Vowel signs and first Kannada words |
-| 👧 Kavikuyil | கா Uyirmei Letters | `tamil/` | How Tamil letters join, first Tamil words |
-| 👧 Kavikuyil | 🍕 Fraction Pizza | `maths/` | Halves, thirds, quarters, fair sharing |
+| 🌱 Younger | 👀 Sight Words | `little/` | I, the, is, and… by sight |
+| 🌱 Younger | 🧱 Sentence Builder | `little/` | Describing sentences that draw a picture |
+| 🌳 Older | का Hindi Matras | `hindi/` | Vowel signs and first Hindi words |
+| 🌳 Older | ಕಾ Kannada Kagunita | `kannada/` | Vowel signs and first Kannada words |
+| 🌳 Older | கா Uyirmei Letters | `tamil/` | How Tamil letters join, first Tamil words |
+| 🌳 Older | 🍕 Fraction Pizza | `maths/` | Halves, thirds, quarters, fair sharing |
 | 👧👦 Both | 🌋 Volcanoes | `science/` | Magma, lava, eruptions |
-| 👧 Kavikuyil | 🌑 Eclipse! | `science/` | Solar and lunar eclipses |
+| 🌳 Older | 🌑 Eclipse! | `science/` | Solar and lunar eclipses |
 | 👧👦 Both | 🙏 Gratitude Jar | `mind/` | Noticing good things |
 
 **Coming soon (on the home page):** Opposites · Who Am I? · Everyday Phrases · Aathichoodi · Patterns · Magnets · Recycling Sorter
@@ -170,11 +170,11 @@ The games now have **two profiles**: Kavikuyil (PeriyaKutty, 1st std) and Praban
 ## 🧩 Round 6 (✅ done)
 | For | Game | Where |
 |---|---|---|
-| 👦 Prabanjan | ↔️ Opposites | `little/` |
-| 👦 Prabanjan | 🐣 Who Am I? | `little/` |
-| 👧 Kavikuyil | 🗨️ Everyday Phrases | `languages/` |
-| 👧 Kavikuyil | 📜 Aathichoodi | `tamil/` |
-| 👧 Kavikuyil | 🔁 Patterns | `maths/` |
+| 🌱 Younger | ↔️ Opposites | `little/` |
+| 🌱 Younger | 🐣 Who Am I? | `little/` |
+| 🌳 Older | 🗨️ Everyday Phrases | `languages/` |
+| 🌳 Older | 📜 Aathichoodi | `tamil/` |
+| 🌳 Older | 🔁 Patterns | `maths/` |
 | 👧👦 Both | 🧲 Magnets | `science/` |
 | 👧👦 Both | ♻️ Recycling Sorter | `science/` |
 
@@ -193,4 +193,11 @@ A shared canvas zoom engine (`shared/zoomer.js`) powers the new Zoom Out and Zoo
 | 🦠 Germ Defenders | `science/` | How germs spread, how the body fights, why we wash hands |
 
 ## 🎒 Round 8: Ready for Class 1 (✅ done)
-An 8-step English course in `ready/` for children finishing UKG: letters, 2-, 3- and 4-letter words, one and many, person words, action words and sentences, plus a readiness check with a report for grown-ups. Uses the family's own word lists from `english/class-1-basics/`.
+An 8-step English course in `ready/` for children getting ready for 1st standard: letters, 2-, 3- and 4-letter words, one and many, person words, action words and sentences, plus a readiness check with a report for grown-ups. Uses the family's own word lists from `english/class-1-basics/`.
+
+## 🌈 Round 9: for every child (✅ step 1 done)
+1. ✅ Names typed on the home page, five levels, eight subjects (Languages, Maths, Think & Challenge, Science, EVS, My World, Me & Others, Art & Music), new sections for behaviour, kindness, teamwork, leadership, money and safety, and Today's Why.
+2. 🏆 Reasoning and olympiad-style challenges (original questions), and the maths gaps: taking away, comparing, tens and ones.
+3. 🌰 Seed and 🌱 Sprout games.
+4. 💛 Me & Others: "What would you do?" stories. Parents review the safety section before it goes live.
+5. Tamil, Hindi and Kannada: tracing, sentences and stories.

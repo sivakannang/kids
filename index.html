@@ -4,54 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our Learning World</title>
-<link rel="stylesheet" href="shared/kids.css?v=6">
+<link rel="stylesheet" href="shared/kids.css?v=7">
 <style>
   main { max-width: 1200px; margin: 0 auto; padding: 0 18px 10px; }
-  .hello { text-align: center; margin: 4px 0 22px; font-size: 22px; color: var(--muted); }
-  .hello b { color: var(--purple); }
-  .subject { margin-bottom: 26px; }
-  .subject h2 { margin: 0 0 12px; font-size: 26px; display: flex; align-items: center; gap: 10px; }
-  .subject h2 .pill { font-size: 14px; font-weight: 600; background: #fff; border-radius: 999px; padding: 3px 12px; color: var(--muted); }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-  .tile {
-    position: relative; display: block; text-decoration: none; color: #fff; border-radius: 26px; padding: 18px 18px 20px;
-    min-height: 150px; box-shadow: 0 7px 0 rgba(0,0,0,.15); transition: transform .15s, box-shadow .15s; overflow: hidden;
-  }
-  a.tile:hover { transform: translateY(-4px) rotate(-1deg); box-shadow: 0 11px 0 rgba(0,0,0,.15); }
-  a.tile:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.15); }
-  .tile .emoji { font-size: 52px; line-height: 1; display: inline-block; }
-  a.tile:hover .emoji { animation: wobble .8s ease-in-out infinite; }
-  .tile h3 { margin: 10px 0 4px; font-size: 22px; }
-  .tile p { margin: 0; font-size: 15px; opacity: .95; line-height: 1.3; }
-  .tile .tag { position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,.3); border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
-  .tile.soon { background: #fff !important; color: var(--muted); box-shadow: 0 5px 0 rgba(0,0,0,.06); border: 3px dashed #ddd8f0; }
-  .tile.soon .emoji { filter: grayscale(.6); opacity: .7; }
-  .c-purple { background: linear-gradient(135deg, #9b5de5, #7b3fe0); }
-  .c-blue   { background: linear-gradient(135deg, #3aa6dd, #118ab2); }
-  .c-green  { background: linear-gradient(135deg, #2ed3a2, #04a57c); }
-  .c-orange { background: linear-gradient(135deg, #ffb347, #ff8a00); }
-  .c-pink   { background: linear-gradient(135deg, #f774c4, #e0409e); }
-  .c-red    { background: linear-gradient(135deg, #ff7a93, #ef476f); }
-  .c-teal   { background: linear-gradient(135deg, #48cae4, #0096c7); }
-  .c-sun    { background: linear-gradient(135deg, #ffd166, #f8961e); }
-  .who h2 { text-align: center; margin: 4px 0 12px; font-size: 26px; }
-  .kids { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
-  .kidcard { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); background: #fff; border-radius: 26px; padding: 12px 22px; border: 5px solid transparent; box-shadow: 0 6px 0 rgba(0,0,0,.08); transition: transform .15s; }
-  .kidcard:hover { transform: translateY(-3px); }
-  .kidcard .av { font-size: 56px; }
-  .kidcard b { font-size: 24px; display: block; }
-  .kidcard small { color: var(--muted); font-size: 15px; }
-  .kidcard.on { border-color: var(--purple); background: #f6f1ff; }
-  .practice { margin: 0 0 26px; }
-  .practice h2 { margin: 0 0 4px; font-size: 24px; }
-  .ptasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
+  main > section { margin-bottom: 24px; }
+  h2 { margin: 0 0 12px; font-size: 25px; }
+  .muted { color: var(--muted); font-size: 16px; }
+  .hello { text-align: center; font-size: 23px; } .hello b { color: var(--purple); }
+  .chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; border: 4px solid transparent; background: #fff; border-radius: 999px; padding: 8px 18px; font: 600 18px Fredoka, sans-serif; color: var(--ink); cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.07); text-decoration: none; }
+  .chip.on { border-color: var(--purple); background: #f6f1ff; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 16px; }
+  .tile { position: relative; display: block; text-decoration: none; color: #fff; border-radius: 26px; padding: 18px; min-height: 150px; box-shadow: 0 7px 0 rgba(0,0,0,.15); transition: transform .15s; overflow: hidden; }
+  a.tile:hover { transform: translateY(-4px); } a.tile:active { transform: translateY(3px); }
+  .tile .emoji { font-size: 50px; line-height: 1; display: inline-block; }
+  .tile h3 { margin: 10px 0 4px; font-size: 21px; } .tile p { margin: 0; font-size: 15px; line-height: 1.3; }
+  .tile .tag { position: absolute; top: 14px; right: 14px; background: rgba(255,255,255,.3); border-radius: 999px; padding: 2px 10px; font-size: 14px; font-weight: 600; }
+  .tile .sk { margin-top: 8px; font-size: 13px; font-weight: 600; opacity: .95; }
+  .tile.soon { background: #fff !important; color: var(--muted); box-shadow: none; border: 3px dashed #ddd8f0; min-height: 0; padding: 14px; }
+  .tile.soon .emoji { font-size: 34px; opacity: .7; } .tile.soon h3 { font-size: 18px; margin-top: 6px; }
+  .c-purple { background: linear-gradient(135deg, #9b5de5, #7b3fe0); } .c-blue { background: linear-gradient(135deg, #2b94cc, #0f7299); }
+  .c-green { background: linear-gradient(135deg, #17a67c, #04805f); } .c-orange { background: linear-gradient(135deg, #f58a1f, #d96400); }
+  .c-pink { background: linear-gradient(135deg, #ec5fb3, #c92f88); } .c-red { background: linear-gradient(135deg, #f2607c, #d93356); }
+  .c-teal { background: linear-gradient(135deg, #1ba3bd, #007a99); } .c-sun { background: linear-gradient(135deg, #e59a00, #bf7300); }
+  .ptasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 10px; }
   .ptask { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); background: #f6f3ff; border-radius: 20px; padding: 12px 14px; border: 3px solid transparent; }
-  .ptask .e { font-size: 40px; }
-  .ptask b { display: block; font-size: 18px; }
-  .ptask small { color: var(--muted); }
+  .ptask .e { font-size: 38px; } .ptask b { display: block; font-size: 18px; } .ptask small { color: var(--muted); } .ptask .chk { margin-left: auto; font-size: 26px; }
   .ptask.done { background: #d3f8e2; border-color: #06d6a0; }
-  .ptask .chk { margin-left: auto; font-size: 28px; }
-  .pstat { font-size: 17px; color: var(--muted); }
+  .whyq { font-size: 26px; font-weight: 700; margin: 0 0 10px; } .whya { font-size: 20px; line-height: 1.45; background: #fff3c4; border-radius: 20px; padding: 12px 16px; }
+  #find { width: 100%; font: 500 19px Fredoka, sans-serif; border: 3px solid #e3dcf6; border-radius: 999px; padding: 12px 22px; }
+  .levels { display: flex; gap: 8px; flex-wrap: wrap; } .levels button { border: 3px solid #eee; background: #fff; border-radius: 16px; padding: 6px 12px; font: 600 16px Fredoka, sans-serif; color: var(--ink); cursor: pointer; } .levels button.on { border-color: var(--purple); background: #f1e9ff; }
+  .sechead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 26px 0 12px; } .sechead h2 { margin: 0; }
+  details { margin-top: 14px; } summary { cursor: pointer; font-size: 18px; font-weight: 600; color: var(--purple); padding: 8px 0; } details .tiles { margin-top: 8px; }
+  .setup { max-width: 640px; margin: 0 auto; } .setup label, .setup .lab { display: block; font-size: 19px; font-weight: 600; margin: 18px 0 8px; }
+  .setup input[type=text] { width: 100%; font: 600 26px Fredoka, sans-serif; border: 4px solid #e3dcf6; border-radius: 20px; padding: 12px 18px; }
+  .faces { display: flex; flex-wrap: wrap; gap: 8px; } .faces button { font-size: 36px; width: 62px; height: 62px; border-radius: 18px; border: 4px solid #eee; background: #fff; cursor: pointer; padding: 0; } .faces button.on { border-color: var(--purple); background: #f1e9ff; }
+  .lvls { display: grid; gap: 8px; } .lvls button { display: flex; gap: 12px; align-items: center; text-align: left; border: 4px solid #eee; background: #fff; border-radius: 18px; padding: 8px 14px; font: 500 17px Fredoka, sans-serif; color: var(--ink); cursor: pointer; } .lvls button.on { border-color: var(--purple); background: #f1e9ff; } .lvls .e { font-size: 32px; } .lvls small { color: var(--muted); display: block; }
+  .langs { display: flex; gap: 10px; flex-wrap: wrap; } .langs label { margin: 0; background: #f6f3ff; border-radius: 999px; padding: 8px 16px; font-size: 17px; cursor: pointer; }
+  .welcome { text-align: center; } .link { background: none; border: none; color: var(--purple); font: 600 16px Fredoka, sans-serif; text-decoration: underline; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -59,243 +49,121 @@
 <header>
   <div class="logo">
     <span class="big">🌈</span>
-    <div><h1>Kavikuyil &amp; Prabanjan's Learning World</h1><small>Pick a game and let's play &amp; learn!</small></div>
+    <div><h1>Our Learning World</h1><small>Play, think, ask why, and grow!</small></div>
   </div>
   <div class="badges" data-kids-badges></div>
 </header>
 
-<main>
-  <section class="who">
-    <h2>👋 Who's learning today?</h2>
-    <div class="kids" id="kids"></div>
-  </section>
-  <div class="hello" id="hello"></div>
-  <section class="card practice" id="practice"></section>
-  <div id="subjects"></div>
-</main>
+<main id="app"></main>
 
-<footer>Made with ❤️ for PeriyaKutty &amp; ChinnaKutty</footer>
+<footer>Made with ❤️ for curious kids · Names and stars stay on this device</footer>
 
-<script src="shared/kids.js?v=6"></script>
-<script src="shared/steps-data.js?v=6"></script>
-<script src="shared/steps.js?v=6"></script>
+<script src="shared/kids.js?v=7"></script>
+<script src="shared/steps-data.js?v=7"></script>
+<script src="shared/steps.js?v=7"></script>
+<script src="shared/catalog.js?v=7"></script>
 <script>
-/* =========================================================
-   Add a new project here: give it a link (path) to make it
-   playable, or leave path out to show it as "coming soon".
-   ========================================================= */
-const SUBJECTS = [
-  { id: 'ready', title: '🎒 Ready for Class 1: English, step by step', color: 'c-green', items: [
-    { emoji: '🎒', name: 'Start Here!', about: 'See all 8 steps and your stars', path: 'ready/index.html', tag: 'New!' },
-    { emoji: '🔤', name: '1. Know My Letters', about: 'Big and small letters, sounds, and look-alikes like b and d', path: 'ready/letters/index.html', tag: 'New!' },
-    { emoji: '✌️', name: '2. 2-Letter Words', about: 'at, in, on, he, we… read them at a glance', path: 'ready/two-letters/index.html', tag: 'New!' },
-    { emoji: '🐱', name: '3. 3-Letter Words', about: 'cat, bed, pig, dog, sun: read and spell', path: 'ready/three-letters/index.html', tag: 'New!' },
-    { emoji: '🐸', name: '4. 4-Letter Words', about: 'frog, ship, moon, cake: letters that work as a team', path: 'ready/four-letters/index.html', tag: 'New!' },
-    { emoji: '🐱', name: '5. One and Many', about: 'cat, cats · box, boxes · foot, feet', path: 'ready/one-and-many/index.html', tag: 'New!' },
-    { emoji: '🙋', name: '6. I, You, He, She, They', about: 'First, second and third person words', path: 'ready/i-you-they/index.html', tag: 'New!' },
-    { emoji: '🏃', name: '7. Action Words', about: 'Read run, jump, eat… then do it!', path: 'ready/action-words/index.html', tag: 'New!' },
-    { emoji: '📖', name: '8. Read Sentences', about: 'From "I see a cat." to little stories', path: 'ready/sentences/index.html', tag: 'New!' },
-    { emoji: '✅', name: 'Am I Ready?', about: 'A 5-minute check, with a report for grown-ups', path: 'ready/check/index.html', tag: 'New!' },
-  ]},
-  { id: 'little', title: '🧸 ChinnaKutty\'s Corner (LKG)', color: 'c-sun', items: [
-    { emoji: '🔤', name: 'Letter Sounds', about: 'Phonics: s a t p i n… and the vowel friends', path: 'little/letter-sounds/index.html' },
-    { emoji: '🚂', name: 'Blend It', about: 'Push sounds together: a-t at, c-a-t cat!', path: 'little/blend-it/index.html' },
-    { emoji: '✍️', name: 'Trace It', about: 'Write letters and numbers with your finger', path: 'little/trace-it/index.html' },
-    { emoji: '🖼️', name: 'Picture Talk', about: 'Animals, birds, fruits, vehicles, and tell a story', path: 'little/picture-talk/index.html' },
-    { emoji: '🔢', name: 'Number Friends', about: 'Learn, find and count 1 to 10 (and 20)', path: 'little/number-friends/index.html' },
-    { emoji: '📚', name: 'Story Time', about: 'Listen to stories and answer questions', path: 'little/story-time/index.html' },
-    { emoji: '🎵', name: 'Rhyme & Sing', about: 'Action songs to sing and clap, and rhyming pictures', path: 'little/rhyme-and-sing/index.html' },
-    { emoji: '🎨', name: 'Colours & Shapes', about: 'Learn colours and shapes, then find the red circle!', path: 'little/colours-shapes/index.html' },
-    { emoji: '👀', name: 'Sight Words', about: 'the, and, is, I… flash cards, find it, balloon pop', path: 'little/sight-words/index.html' },
-    { emoji: '🧱', name: 'Sentence Builder', about: 'Put words together: I see two big red balls!', path: 'little/sentence-builder/index.html' },
-    { emoji: '↔️', name: 'Opposites', about: 'Big and small, hot and cold: learn, find and act them out', path: 'little/opposites/index.html' },
-    { emoji: '🐣', name: 'Who Am I?', about: 'Listen to the clues and guess!', path: 'little/who-am-i/index.html' },
-  ]},
-  { id: 'langs', title: '🗣️ Languages: Tamil, Hindi, Kannada', color: 'c-teal', items: [
-    { emoji: '🗣️', name: 'Word Explorer', about: 'One picture, four languages: English, தமிழ், हिंदी, ಕನ್ನಡ', path: 'languages/word-explorer/index.html' },
-    { emoji: 'अ', name: 'Hindi Swar', about: 'The Hindi vowels: अ आ इ ई…', path: 'hindi/swar/index.html' },
-    { emoji: 'ಅ', name: 'Kannada Swaragalu', about: 'The Kannada vowels: ಅ ಆ ಇ ಈ…', path: 'kannada/swaragalu/index.html' },
-    { emoji: 'क', name: 'Hindi Vyanjan', about: 'Hindi consonants: क ख ग… in 5 mouth families', path: 'hindi/vyanjan/index.html' },
-    { emoji: 'ಕ', name: 'Kannada Vyanjanagalu', about: 'Kannada consonants: ಕ ಖ ಗ… with picture words', path: 'kannada/vyanjanagalu/index.html' },
-    { emoji: 'का', name: 'Hindi Matras', about: 'Vowel signs: क का कि की…, and first words', path: 'hindi/matras/index.html' },
-    { emoji: 'ಕಾ', name: 'Kannada Kagunita', about: 'Vowel signs: ಕ ಕಾ ಕಿ ಕೀ…, and first words', path: 'kannada/kagunita/index.html' },
-    { emoji: '🗨️', name: 'Everyday Phrases', about: 'Hello, thank you, how are you? in 4 languages', path: 'languages/everyday-phrases/index.html' },
-  ]},
-  { id: 'english', title: '🔤 English', color: 'c-purple', items: [
-    { emoji: '📖', name: 'Common Words', about: 'Class 1 reading word list to print and read together', path: 'english/class-1-basics/common-words.pdf', tag: 'Print' },
-    { emoji: '🧩', name: 'Word Match', about: 'Match pictures and words, and spell them', path: 'english/word-match/index.html' },
-    { emoji: '🔊', name: 'Phonics Fun', about: 'A says a, as in apple! Letters and their sounds', path: 'english/phonics-fun/index.html' },
-    { emoji: '📚', name: 'Story Time', about: 'Read-along stories: tap any word to hear it', path: 'english/story-time/index.html' },
-    { emoji: '🔁', name: 'Rhyme Time', about: 'Word families and rhymes: cat, hat, bat!', path: 'english/rhyme-time/index.html' },
-  ]},
-  { id: 'tamil', title: '🌺 Tamil', color: 'c-pink', items: [
-    { emoji: 'அ', name: 'Uyir Ezhuthukkal', about: 'The 12 Tamil vowels with words and pictures', path: 'tamil/uyir-ezhuthukkal/index.html' },
-    { emoji: '🔢', name: 'Tamil Numbers & Colours', about: 'ஒன்று to பத்து, and colours in Tamil', path: 'tamil/numbers-colours/index.html' },
-    { emoji: 'க்', name: 'Mei Ezhuthukkal', about: 'The 18 Tamil consonants, hard, soft and in-between', path: 'tamil/mei-ezhuthukkal/index.html' },
-    { emoji: '🐘', name: 'Tamil Animal Words', about: '33 animals and birds in Tamil', path: 'tamil/animal-words/index.html' },
-    { emoji: 'கா', name: 'Uyirmei Letters', about: 'க் + ஆ = கா: how Tamil letters join, and first words', path: 'tamil/uyirmei/index.html' },
-    { emoji: '📜', name: 'Aathichoodi', about: 'Avvaiyar\'s little lines of wisdom, அ to ஃ', path: 'tamil/aathichoodi/index.html' },
-    { emoji: '📖', name: 'Tamil Stories', about: 'Short stories to read in Tamil' },
-  ]},
-  { id: 'time', title: '⏰ Time', color: 'c-blue', items: [
-    { emoji: '⏰', name: 'Tick-Tock World Explorer', about: 'Read the clock and travel the world’s time zones', path: 'maths/world-clock/index.html' },
-    { emoji: '⏱️', name: 'How Long Is a Second?', about: 'Feel seconds, guess 10 seconds, tap race, fill the time jars', path: 'maths/how-long-is-a-second/index.html' },
-    { emoji: '🪜', name: 'Time Ladder', about: 'Climb from a second up to a thousand years', path: 'maths/time-ladder/index.html' },
-    { emoji: '🎂', name: 'My Life in Numbers', about: 'How many days, hours and heartbeats old are you?', path: 'maths/my-life-in-numbers/index.html' },
-    { emoji: '📅', name: 'Birthday & Calendar', about: 'Days, weeks, months and a birthday countdown', path: 'maths/birthday-calendar/index.html' },
-    { emoji: '🗓️', name: 'Time Words', about: 'Yesterday, day after tomorrow, next week… on a real calendar', path: 'maths/time-words/index.html' },
-  ]},
-  { id: 'numbers', title: '🔢 Numbers', color: 'c-orange', items: [
-    { emoji: '🍎', name: 'Counting Fun', about: 'Tap and count, how many?, and adding', path: 'maths/counting-fun/index.html' },
-    { emoji: '🛒', name: 'Money Shop', about: 'Buy toys with ₹ coins and notes, and work out the change', path: 'maths/money-shop/index.html' },
-    { emoji: '🔷', name: 'Shapes Hunt', about: 'Find circles, squares and triangles all around you', path: 'maths/shapes-hunt/index.html' },
-    { emoji: '🔟', name: 'Number Bonds', about: 'Pairs that make 10: ten frames and bubble pop', path: 'maths/number-bonds/index.html' },
-    { emoji: '✖️', name: 'Times Tables', about: 'Jump along the number line with the frog', path: 'maths/times-tables/index.html' },
-    { emoji: '🍕', name: 'Fraction Pizza', about: 'Halves, thirds and quarters: cut, eat and share', path: 'maths/fraction-pizza/index.html' },
-    { emoji: '🔁', name: 'Patterns', about: 'What comes next? 🔴🔵🔴🔵… and number patterns', path: 'maths/patterns/index.html' },
-    { emoji: '⚡', name: 'Mental Maths Sprint', about: 'Quick sums against the clock' },
-  ]},
-  { id: 'measuring', title: '📏 Measuring', color: 'c-orange', items: [
-    { emoji: '✋', name: 'Hands & Feet', about: 'Measure with hands, feet and paper clips. Why do we need rulers?', path: 'maths/hands-and-feet/index.html' },
-    { emoji: '📏', name: 'Ruler Race', about: 'Centimetres, metres and kilometres', path: 'maths/ruler-race/index.html' },
-    { emoji: '⚖️', name: 'Balance Scale', about: 'Heavy or light? Grams and kilograms', path: 'maths/balance-scale/index.html' },
-    { emoji: '🏁', name: 'Speed Race', about: 'From a snail to the speed of light', path: 'maths/speed-race/index.html' },
-    { emoji: '🌡️', name: 'Hot & Cold', about: 'Thermometers and temperature', path: 'maths/hot-and-cold/index.html' },
-  ]},
-  { id: 'earth', title: '🌍 Earth & Sky', color: 'c-green', items: [
-    { emoji: '🌍', name: 'Spin the Earth', about: 'Why do we have day and night? Why 24 hours?', path: 'science/spin-the-earth/index.html' },
-    { emoji: '☀️', name: 'Around the Sun', about: 'Why is a year 365 days? Why do we have seasons?', path: 'science/around-the-sun/index.html' },
-    { emoji: '🌙', name: 'Moon Phases', about: 'Why the Moon grows for 15 days and shrinks for 15 days: Amavasai to Pournami', path: 'science/moon-phases/index.html' },
-    { emoji: '🐾', name: 'Animal Homes', about: 'Who lives where? Match animals to their homes', path: 'science/animal-homes/index.html' },
-    { emoji: '🌦️', name: 'Weather Watch', about: 'Rain, clouds, wind, rainbows and a weather diary', path: 'science/weather-watch/index.html' },
-    { emoji: '🌱', name: 'How Plants Grow', about: 'Grow a seed into a plant, and learn its parts', path: 'science/how-plants-grow/index.html' },
-    { emoji: '🫀', name: 'My Body', about: 'Heart, lungs, bones and brain, and count your heartbeat', path: 'science/my-body/index.html' },
-    { emoji: '🚤', name: 'Journey Inside the Body', about: 'Ride a tiny submarine from the mouth to the brain', path: 'science/body-journey/index.html' },
-    { emoji: '👶', name: 'How a Baby Grows', about: 'Nine months, from a tiny dot to a baby', path: 'science/baby-grows/index.html' },
-    { emoji: '🦠', name: 'Germ Defenders', about: 'How germs spread, how your body fights them, and why we wash our hands', path: 'science/germ-defenders/index.html' },
-    { emoji: '🌋', name: 'Volcanoes', about: 'Make one erupt, see inside, and find India\'s only active volcano', path: 'science/volcanoes/index.html' },
-    { emoji: '🧲', name: 'Magnets', about: 'Guess and test what sticks, and push and pull', path: 'science/magnets/index.html' },
-    { emoji: '♻️', name: 'Recycling Sorter', about: 'Wet, dry or reject? Sort the rubbish!', path: 'science/recycling-sorter/index.html' },
-    { emoji: '🌾', name: 'Seasons of India', about: 'Summer, monsoon, winter and harvest festivals' },
-  ]},
-  { id: 'space', title: '🚀 Space', color: 'c-purple', items: [
-    { emoji: '🪐', name: 'Planet Jump', about: 'Jump on the Moon, Mars and Jupiter: gravity is different everywhere!', path: 'science/planet-jump/index.html' },
-    { emoji: '🔭', name: 'Planet Trip', about: 'How big are the planets, and how far away?', path: 'science/planet-trip/index.html' },
-    { emoji: '🚀', name: 'Rocket Launch', about: 'Orbit and escape velocity: how fast to leave a planet?', path: 'science/rocket-launch/index.html' },
-    { emoji: '💡', name: 'Light Travel', about: 'How fast is light? What is a light year?', path: 'science/light-travel/index.html' },
-    { emoji: '✨', name: 'Star Patterns', about: 'Join the stars: Saptarishi, Orion and more', path: 'science/star-patterns/index.html' },
-    { emoji: '🌑', name: 'Eclipse!', about: 'Move the Moon to make solar and lunar eclipses', path: 'science/eclipse/index.html' },
-    { emoji: '☀️', name: 'The Sun\'s Journey', about: 'The Sun spins, and the planets spiral after it through space', path: 'science/sun-journey/index.html' },
-    { emoji: '🪐', name: 'Build a Solar System', about: 'Put the planets in order around the Sun' },
-  ]},
-  { id: 'universe', title: '🌌 Universe', color: 'c-blue', items: [
-    { emoji: '⭐', name: 'Life of a Star', about: 'Stars are born, shine, and change: supernovas and more', path: 'science/life-of-a-star/index.html' },
-    { emoji: '⚫', name: 'Black Hole', about: 'Squeeze the Earth until even light can’t escape!', path: 'science/black-hole/index.html' },
-    { emoji: '🔭', name: 'Zoom Out!', about: 'From you all the way out to the whole universe, now with moving planets and galaxies', path: 'science/zoom-out/index.html' },
-    { emoji: '🔬', name: 'Zoom In!', about: 'Down to cells, bacteria, viruses, DNA and atoms, plus a microscope lab', path: 'science/zoom-in/index.html' },
-    { emoji: '🫧', name: 'Many Universes?', about: 'A big “what if…?” story, and make your own universe', path: 'science/many-universes/index.html' },
-  ]},
-  { id: 'world', title: '🗺️ World', color: 'c-red', items: [
-    { emoji: '🗺️', name: 'States & Countries', about: 'Indian states and countries: capitals, languages and hello!', path: 'world/states-and-countries/index.html' },
-    { emoji: '🪔', name: 'Festivals of India', about: 'Pongal, Diwali, Eid, Christmas and more' },
-    { emoji: '🚩', name: 'Flag Quiz', about: 'Flags, countries, capitals and continents', path: 'world/flag-quiz/index.html' },
-    { emoji: '🌏', name: 'Continents Puzzle', about: 'Put the 7 continents in their places', path: 'world/continents-puzzle/index.html' },
-    { emoji: '🏛️', name: 'Famous Landmarks', about: 'Taj Mahal, Eiffel Tower, pyramids and more', path: 'world/famous-landmarks/index.html' },
-  ]},
-  { id: 'art', title: '🎨 Art & Music', color: 'c-red', items: [
-    { emoji: '🖍️', name: 'Drawing Pad', about: 'Draw, stamp, mirror-paint and colour in pictures', path: 'art-and-music/drawing-pad/index.html' },
-    { emoji: '🎹', name: 'Little Piano', about: 'Play Sa Re Ga Ma, Twinkle Twinkle, and record your own tune', path: 'art-and-music/little-piano/index.html' },
-    { emoji: '🎨', name: 'Colour Mixing', about: 'Red + yellow = ? Mix paints and lights', path: 'art-and-music/colour-mixing/index.html' },
-    { emoji: '🥁', name: 'Rhythm Game', about: 'Copy the beat, play drums, make your own beat', path: 'art-and-music/rhythm-game/index.html' },
-  ]},
-  { id: 'mind', title: '🧠 Growing Me', color: 'c-pink', items: [
-    { emoji: '🌱', name: 'Focus Garden', about: 'Grow a flower while you focus, plus calm breathing', path: 'mind/focus-garden/index.html' },
-    { emoji: '🪜', name: 'Goal Ladder', about: 'Climb one small step towards a goal every day', path: 'mind/goal-ladder/index.html' },
-    { emoji: '🫙', name: 'Dream Jar', about: 'Draw your dreams and keep them safe', path: 'mind/dream-jar/index.html' },
-    { emoji: '❓', name: 'Why Jar', about: 'Collect your questions and find answers together', path: 'mind/why-jar/index.html' },
-    { emoji: '🌠', name: 'Imagine Time', about: 'Close your eyes for a calm imagination journey', path: 'mind/imagine-time/index.html' },
-    { emoji: '😊', name: 'Feelings Check-in', about: 'How do I feel today? Name it and share it', path: 'mind/feelings-check-in/index.html' },
-    { emoji: '💝', name: 'Kindness Diary', about: 'Kind things I did, and kind things done for me', path: 'mind/kindness-diary/index.html' },
-    { emoji: '🙏', name: 'Gratitude Jar', about: 'Three good things about today', path: 'mind/gratitude-jar/index.html' },
-  ]},
-];
+/* To add a game or a new idea, edit shared/catalog.js. */
+const $ = s => document.querySelector(s), app = $('#app'), C = CATALOG, P = Kids.profile, store = Kids.store;
+const FACES = ['👧', '👦', '🧒', '👧🏽', '👦🏽', '🧒🏽', '🦁', '🐼', '🦄', '🐯', '🐰', '🦚', '🚀', '🌟'];
+const myLangs = P.langs || Object.keys(C.LANGS);
+const levelOf = t => (P.levels || {})[t] || P.level || null;                    // null: not chosen yet, so show everything
+const fits = i => { const l = levelOf(i.sec.trackId); return !l || (i.min <= l && l <= i.max); };
+const shown = sec => !sec.track || myLangs.includes(sec.track);
+const lv = n => C.LEVELS[n - 1];
 
-/* ---------- who is playing ---------- */
-const P = Kids.profile;
-document.getElementById('kids').innerHTML = Kids.profiles.map(k => `
-  <a class="kidcard ${k.id === P.id ? 'on' : ''}" href="index.html?kid=${k.id}">
-    <span class="av">${k.emoji}</span><span><b>${k.name}</b><small>${k.nick} · ${k.grade} · ⭐ ${Kids.starsOf(k.id)}</small></span></a>`).join('');
+/* ---------- pieces ---------- */
+const tile = i => i.path
+  ? `<a class="tile ${i.sec.subject.color}" href="${i.path}"><span class="tag" title="Levels ${i.min} to ${i.max}">${i.min === i.max ? lv(i.min).e : lv(i.min).e + '–' + lv(i.max).e}</span><span class="emoji">${i.e}</span><h3>${i.name}</h3><p>${i.about}</p><div class="sk">${i.skills.map(k => C.SKILLS[k].join(' ')).join(' · ')}</div></a>`
+  : `<div class="tile soon"><span class="tag">🔒 Soon</span><span class="emoji">${i.e}</span><h3>${i.name}</h3><p>${i.about}</p></div>`;
+const tiles = list => `<div class="tiles">${list.map(tile).join('')}</div>`;
+const count = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-/* ---------- each child sees their own subjects first ---------- */
-const ORDER = {
-  kavikuyil: ['langs', 'tamil', 'time', 'english', 'numbers', 'measuring', 'earth', 'space', 'universe', 'world', 'mind', 'art', 'ready', 'little'],
-  prabanjan: ['ready', 'little', 'numbers', 'english', 'art', 'earth', 'tamil', 'langs', 'world', 'time', 'measuring', 'space', 'universe', 'mind'],
-}[P.id];
-SUBJECTS.sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
-
-/* ---------- today's practice: 3 short games a day, a new mix every day ---------- */
-const PLAN = {
-  kavikuyil: [
-    ['hindi/swar', 'hindi/vyanjan', 'hindi/matras', 'kannada/kagunita', 'tamil/uyirmei', 'tamil/aathichoodi', 'languages/everyday-phrases', 'kannada/swaragalu', 'kannada/vyanjanagalu', 'tamil/uyir-ezhuthukkal', 'tamil/mei-ezhuthukkal', 'tamil/animal-words', 'languages/word-explorer', 'tamil/numbers-colours'],
-    ['maths/time-words', 'maths/birthday-calendar', 'maths/world-clock', 'maths/money-shop', 'maths/time-ladder'],
-    ['english/word-match', 'english/story-time', 'english/rhyme-time', 'maths/number-bonds', 'maths/times-tables', 'science/weather-watch', 'science/how-plants-grow', 'world/continents-puzzle', 'world/states-and-countries', 'mind/feelings-check-in', 'maths/fraction-pizza', 'maths/patterns', 'science/magnets', 'science/recycling-sorter', 'science/volcanoes', 'science/eclipse', 'mind/gratitude-jar', 'science/germ-defenders', 'science/body-journey', 'science/zoom-in', 'science/sun-journey', 'science/baby-grows', 'science/planet-jump', 'mind/focus-garden'],
-  ],
-  prabanjan: [
-    ['little/letter-sounds', 'little/blend-it', 'little/trace-it', 'little/sight-words', 'little/opposites'],
-    ['little/number-friends', 'maths/counting-fun', 'little/trace-it'],
-    ['little/story-time', 'little/rhyme-and-sing', 'little/sentence-builder', 'little/who-am-i', 'science/germ-defenders', 'little/picture-talk', 'little/colours-shapes', 'science/animal-homes'],
-  ],
-}[P.id];
-// Prabanjan's first game each day is his next unfinished step of "Ready for Class 1" (kept the same all day)
-if (P.id === 'prabanjan') {
-  let step = Kids.store.get('ready.today', {});
-  if (step.day !== Kids.today()) { const n = Steps.next(); step = { day: Kids.today(), key: n ? `ready/${n.id}` : 'ready/sentences' }; Kids.store.set('ready.today', step); }
-  PLAN.unshift([step.key]);
+/* ---------- today's practice: chosen once a day from games that fit the child ---------- */
+function todaysGames() {
+  const saved = store.get('practice.today', {});
+  if (saved.day === Kids.today()) return saved.keys.map(k => C.games.find(g => g.key === k)).filter(Boolean);
+  const dayNo = Math.floor(new Date(new Date().toDateString()) / 86400000), out = [];
+  const add = (list, k) => { list = list.filter(g => !out.includes(g) && g.key !== 'ready' && !/\.pdf$/.test(g.key)); if (list.length) out.push(list[(dayNo + k) % list.length]); };
+  const of = (...ids) => C.games.filter(g => ids.includes(g.sec.subject.id) && shown(g.sec) && fits(g));
+  const eng = levelOf('english'), step = eng >= 2 && eng <= 4 && myLangs.includes('english') && Steps.next();
+  if (step) out.push(C.games.find(g => g.key === `ready/${step.id}`)); else add(of('lang').filter(g => g.sec.track === 'english'), 0);
+  const other = myLangs.filter(l => l !== 'english'); if (other.length) add(of('lang').filter(g => g.sec.track === other[dayNo % other.length]), 1);
+  add(of('maths', 'think'), 2); add(of('science', 'evs', 'world'), 3); add(of('life', 'art'), 4);
+  store.set('practice.today', { day: Kids.today(), keys: out.map(g => g.key) });
+  return out;
 }
-const allItems = SUBJECTS.flatMap(sub => sub.items.filter(i => i.path));
-const dayNo = Math.floor(new Date(new Date().toDateString()) / 86400000);
-const picks = [...new Set(PLAN.map((pool, k) => pool[(dayNo + k) % pool.length]))];
-const doneToday = Kids.store.get(`day.${Kids.today()}`, {});
-const tasks = picks.map(key => ({ key, item: allItems.find(i => i.path.startsWith(key + '/')), done: !!doneToday[key] })).filter(t => t.item);
-const allDone = tasks.every(t => t.done);
-// streak of days with all practice done
-let days = Kids.store.get('practice.days', []);
-if (allDone && !days.includes(Kids.today())) { days.push(Kids.today()); Kids.store.set('practice.days', days); }
-let streak = 0; { const d = new Date(); if (!days.includes(Kids.today())) d.setDate(d.getDate() - 1);
-  const key = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-  while (days.includes(key(d))) { streak++; d.setDate(d.getDate() - 1); } }
-document.getElementById('practice').innerHTML = `
-  <h2>📝 ${P.nick}'s practice for today</h2>
-  <div class="pstat">${allDone ? `🎉 All done! Wonderful, ${P.nick}!` : `Finish these ${tasks.length} little games (win at least one ⭐ in each).`} ${streak ? ` · 🔥 ${streak} day${streak > 1 ? 's' : ''} in a row` : ''}</div>
-  <div class="ptasks">${tasks.map(t => `<a class="ptask ${t.done ? 'done' : ''}" href="${t.item.path}">
-    <span class="e">${t.item.emoji}</span><span><b>${t.item.name}</b><small>${t.item.about}</small></span><span class="chk">${t.done ? '✅' : '⬜'}</span></a>`).join('')}</div>`;
-if (allDone && !Kids.store.get(`practice.cheered.${Kids.today()}`, false)) {
-  Kids.store.set(`practice.cheered.${Kids.today()}`, true);
-  setTimeout(() => { Kids.confetti(); Kids.banner(`🏆 All of today's practice done, ${P.nick}!`); Kids.speak(`Hooray! All of today's practice is done, ${P.nick}! I am so proud of you!`); }, 600);
+function practiceHtml() {
+  const won = store.get(`day.${Kids.today()}`, {}), list = todaysGames(), all = list.length > 0 && list.every(g => won[g.key]);
+  let days = store.get('practice.days', []); if (all && !days.includes(Kids.today())) { days = [...days, Kids.today()]; store.set('practice.days', days); }
+  const key = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`, d = new Date(); let streak = 0;
+  if (!days.includes(key(d))) d.setDate(d.getDate() - 1); while (days.includes(key(d))) { streak++; d.setDate(d.getDate() - 1); }
+  if (all && !store.get(`practice.cheered.${Kids.today()}`, false)) { store.set(`practice.cheered.${Kids.today()}`, true); setTimeout(() => { Kids.confetti(); Kids.banner(`🏆 All of today's practice done, ${Kids.name}!`); }, 500); }
+  return `<section class="card"><h2>📝 Today's practice</h2><div class="muted">${all ? `🎉 All done! Wonderful, ${Kids.name}!` : 'A few short games. Win one ⭐ in each.'}${streak ? ` · 🔥 ${count(streak, 'day')} in a row` : ''}</div>
+    <div class="ptasks">${list.map(g => `<a class="ptask ${won[g.key] ? 'done' : ''}" href="${g.path}"><span class="e">${g.e}</span><span><b>${g.name}</b><small>${g.sec.subject.name}</small></span><span class="chk">${won[g.key] ? '✅' : '⬜'}</span></a>`).join('')}</div></section>`;
 }
 
-const box = document.getElementById('subjects');
-for (const s of SUBJECTS) {
-  const ready = s.items.filter(i => i.path).length;
-  const sec = document.createElement('section');
-  sec.className = 'subject';
-  sec.innerHTML = `<h2>${s.title} <span class="pill">${ready ? `${ready} ready` : 'coming soon'}</span></h2><div class="tiles"></div>`;
-  const tiles = sec.querySelector('.tiles');
-  for (const it of s.items) {
-    const t = document.createElement(it.path ? 'a' : 'div');
-    t.className = `tile ${s.color}${it.path ? '' : ' soon'}`;
-    if (it.path) { t.href = it.path; t.addEventListener('click', () => Kids.sfx.pop()); }
-    t.innerHTML = `<span class="tag">${it.path ? (it.tag || 'Play') : '🔒 Soon'}</span>
-      <span class="emoji">${it.emoji}</span><h3>${it.name}</h3><p>${it.about}</p>`;
-    tiles.appendChild(t);
-  }
-  box.appendChild(sec);
+/* ---------- home ---------- */
+function home() {
+  const h = new Date().getHours(), greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const why = C.WHYS[Math.floor(new Date(new Date().toDateString()) / 86400000) % C.WHYS.length], next = C.games.find(g => g.key === why[2]);
+  app.innerHTML = `${Kids.named ? `<section><div class="chips">${Kids.profiles.map(k => `<button class="chip ${k.id === P.id ? 'on' : ''}" data-kid="${k.id}">${k.emoji} ${Kids.cleanName(k.name)} · ⭐ ${Kids.starsOf(k.id)}</button>`).join('')}<a class="chip" href="#new">➕ Add a child</a><a class="chip" href="#edit">✏️ Change name or level</a></div></section>`
+      : `<section class="card welcome"><h2>👋 Welcome! What's your name?</h2><p class="muted">Type a name so the games can cheer for you. It stays on this device only.</p><div class="chips"><a class="btn big purple" style="text-decoration:none" href="#edit">✏️ Set my name</a></div><p class="muted">Or just start playing as "Kid"!</p></section>`}
+    <section class="hello">${greet}, <b>${Kids.name}</b>! You have <b>⭐ ${Kids.stars}</b>. What shall we learn today?</section>
+    ${Kids.named && !P.level ? '<section class="card welcome"><h2>🌱 Choose a level</h2><p class="muted">Then the right games come first. You can change it any time, for each subject.</p><a class="btn orange" style="text-decoration:none" href="#edit">Choose a level</a></section>' : ''}
+    ${practiceHtml()}
+    <section><h2>📚 Choose a subject</h2><div class="tiles">${C.SUBJECTS.map(s => { const g = C.games.filter(x => x.sec.subject === s && shown(x.sec)), f = g.filter(fits).length, l = levelOf(s.id);
+      return `<a class="tile ${s.color}" href="#${s.id}"><span class="emoji">${s.e}</span><h3>${s.name}</h3><p>${s.about}</p><div class="sk">${s.id !== 'lang' && l ? `${lv(l).e} ${count(f, 'game')} for you · ` : ''}${g.length} in all</div></a>`; }).join('')}</div></section>
+    <section class="card"><h2>❓ Today's Why?</h2><p class="whyq">${why[0]}</p><p class="muted">Think first! What is your idea? Tell someone.</p><div id="wa" hidden><p class="whya">${why[1]}</p></div>
+      <div class="chips"><button class="btn purple" id="wb">💡 Show the answer</button><a class="btn" style="text-decoration:none" href="${next.path}">${next.e} Play ${next.name}</a></div></section>
+    <section><label for="find" class="muted">🔍 Find a game</label><input id="find" type="search" placeholder="moon, letters, clock…" autocomplete="off"><div id="hits" style="margin-top:14px"></div></section>`;
+  app.querySelectorAll('[data-kid]').forEach(b => b.addEventListener('click', () => { Kids.setProfile(b.dataset.kid); reload(); }));
+  $('#wb').addEventListener('click', () => { $('#wa').hidden = false; $('#wb').hidden = true; Kids.sfx.pop(); Kids.speak(why[1]); });
+  $('#find').addEventListener('input', e => { const q = e.target.value.trim().toLowerCase(), hit = q.length < 2 ? [] : C.games.filter(g => `${g.name} ${g.about} ${g.sec.name}`.toLowerCase().includes(q));
+    $('#hits').innerHTML = q.length < 2 ? '' : hit.length ? tiles(hit) : '<p class="muted">No game with that word yet. Try another!</p>'; });
+}
+const reload = () => { history.replaceState(null, '', location.pathname); location.reload(); };
+
+/* ---------- one subject ---------- */
+function subject(s) {
+  const secs = s.sections.filter(shown), seen = new Set();
+  const picker = t => { if (seen.has(t)) return ''; seen.add(t); const l = levelOf(t); return `<div class="levels" role="group" aria-label="Level">${C.LEVELS.map(x => `<button data-track="${t}" data-l="${x.n}" class="${l === x.n ? 'on' : ''}" title="${x.can}">${x.e} ${x.name}</button>`).join('')}</div>`; };
+  app.innerHTML = `<section><a class="chip" href="#">⬅️ All subjects</a></section><section style="margin:0"><h2 style="font-size:32px;margin:0">${s.e} ${s.name}</h2><p class="muted" style="margin:4px 0 0">Pick a level: 🌰 is the easiest and 🌳 the hardest.${s.id === 'lang' ? ' Each language has its own level.' : ''}</p></section>` +
+    secs.map(sec => { const g = sec.items.filter(i => i.path), mine = g.filter(fits), rest = g.filter(i => !fits(i)), soon = sec.items.filter(i => !i.path);
+      return `<section style="margin:0"><div class="sechead"><h2>${sec.name}</h2>${picker(sec.trackId)}</div>${mine.length ? tiles(mine) : g.length ? '<p class="muted">Nothing at this level yet. Peek under "Explore more"!</p>' : '<p class="muted">New games are on their way.</p>'}
+        ${rest.length ? `<details><summary>🔭 Explore more (${rest.length})</summary>${tiles(rest)}</details>` : ''}${soon.length ? `<details ${g.length ? '' : 'open'}><summary>🔒 Coming soon (${soon.length})</summary>${tiles(soon)}</details>` : ''}</section>`; }).join('');
+  app.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', () => { Kids.sfx.pop(); const y = scrollY;
+    P.levels = { ...(P.levels || {}), [b.dataset.track]: +b.dataset.l };
+    if (Kids.named) Kids.saveChild({ id: P.id, name: P.name, levels: P.levels }); else store.set('levels', P.levels);
+    subject(s); scrollTo(0, y); }));
 }
 
-const h = new Date().getHours();
-const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-document.getElementById('hello').innerHTML =
-  `${greet}, <b>${P.name}</b> (${P.nick})! 👋 You have <b>⭐ ${Kids.stars}</b> stars. What shall we learn today?`;
+/* ---------- name, picture, level and languages ---------- */
+function setup(isNew) {
+  const c = isNew ? { emoji: '🧒', langs: ['english'] } : { ...P, name: Kids.named ? P.name : '', langs: P.langs || (Kids.named ? Object.keys(C.LANGS) : ['english']) };
+  let face = c.emoji, level = c.level || null;
+  app.innerHTML = `<section><a class="chip" href="#">⬅️ Back</a></section><section class="card setup"><h2>${isNew ? '➕ Add a child' : '✏️ About you'}</h2><form id="f">
+    <label for="nm" style="margin-top:0">What's your name?</label><input type="text" id="nm" maxlength="20" autocomplete="off" placeholder="Type your name">
+    <div class="lab">Pick a picture</div><div class="faces">${[...new Set([face, ...FACES])].map(f => `<button type="button" data-f="${f}" aria-label="Picture ${f}" class="${f === face ? 'on' : ''}">${f}</button>`).join('')}</div>
+    <div class="lab">Where shall we start? <span class="muted">(For grown-ups: choose what your child can do now.)</span></div><div class="lvls">${C.LEVELS.map(x => `<button type="button" data-lv="${x.n}" class="${x.n === level ? 'on' : ''}"><span class="e">${x.e}</span><span><b>${x.name}</b>: ${x.can}<small>${x.age} years</small></span></button>`).join('')}</div>
+    <div class="lab">Which languages?</div><div class="langs">${Object.entries(C.LANGS).map(([id, l]) => `<label><input type="checkbox" value="${id}" ${c.langs.includes(id) ? 'checked' : ''}> ${l.join(' ')}</label>`).join('')}</div>
+    <div class="row" style="margin-top:22px"><button class="btn big green">💾 Save</button></div><p class="muted" style="text-align:center">The name stays on this device. It is never sent anywhere.</p></form>
+    ${!isNew && Kids.named ? '<div style="text-align:center"><button class="link" id="rm">Remove this child from this device</button></div>' : ''}</section>`;
+  $('#nm').value = c.name || '';
+  const pick = (sel, set) => app.querySelectorAll(sel).forEach(b => b.addEventListener('click', () => { Kids.sfx.pop(); set(b); app.querySelectorAll(sel).forEach(x => x.classList.toggle('on', x === b)); }));
+  pick('[data-f]', b => face = b.dataset.f); pick('[data-lv]', b => level = +b.dataset.lv);
+  $('#f').addEventListener('submit', e => { e.preventDefault();
+    const langs = [...app.querySelectorAll('.langs input:checked')].map(x => x.value), changed = level !== (c.level || null);
+    Kids.saveChild({ ...(isNew ? {} : { id: P.id }), name: $('#nm').value, emoji: face, level, langs: langs.length ? langs : ['english'], ...(changed ? { levels: {} } : {}) });
+    if (!isNew && (changed || langs.join() !== (c.langs || []).join())) store.set('practice.today', {});   // choose new games for the new level
+    reload(); });
+  if ($('#rm')) $('#rm').addEventListener('click', () => { if (confirm(`Remove ${Kids.name}, with all stars, drawings and diaries, from this device? This cannot be undone.`)) { Kids.removeChild(P.id); reload(); } });
+}
+
+// a child with no name yet can still pick levels
+if (!Kids.named) P.levels = store.get('levels', {});
+function route() { const h = location.hash.slice(1), s = C.SUBJECTS.find(x => x.id === h); scrollTo(0, 0); s ? subject(s) : h === 'new' ? setup(true) : h === 'edit' ? setup(false) : home(); }
+addEventListener('hashchange', route); route();
 </script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Sun's Journey</title>
-<link rel="stylesheet" href="../../shared/kids.css?v=6">
+<link rel="stylesheet" href="../../shared/kids.css?v=7">
 <style>
   body { background: linear-gradient(160deg, #0b1033 0%, #1d1450 60%, #2b1d5c 100%); background-attachment: fixed; }
   .logo h1 { color: #ffd166; } .logo small { color: #cfd8ff; } footer { color: #cfd8ff; }
@@ -21,7 +21,7 @@
 <header>
   <div class="logo">
     <span class="big">☀️</span>
-    <div><h1>The Sun's Journey</h1><small>How the Sun spins, and how the planets follow it through space, <b data-kid-name>Kavikuyil</b></small></div>
+    <div><h1>The Sun's Journey</h1><small>How the Sun spins, and how the planets follow it through space, <b data-kid-name>Kid</b></small></div>
   </div>
   <div class="badges" data-kids-badges data-home="../../index.html"></div>
 </header>
@@ -52,10 +52,10 @@
 </main>
 
 <section data-learn></section>
-<footer>Made with ❤️ for <span data-kid-name>Kavikuyil</span> · Space 🚀</footer>
+<footer>Made with ❤️ for <span data-kid-name>Kid</span> · Space 🚀</footer>
 
-<script src="../../shared/kids.js?v=6"></script>
-<script src="../../shared/zoomer.js?v=6"></script>
+<script src="../../shared/kids.js?v=7"></script>
+<script src="../../shared/zoomer.js?v=7"></script>
 <script>
 const $ = s => document.querySelector(s);
 const K = Kids.name, { rng, glow, stars, drawStars } = Kids.zoomer;
@@ -145,7 +145,7 @@ function drawHelix(t) {
 const r9 = rng(99), MW = [];
 for (let i = 0; i < 3500; i++) { const arm = i % 4, tt = Math.pow(r9(), .8), a = arm * TAU / 4 + tt * 4.2 + (r9() - .5) * .45, d = .08 + tt * .9; MW.push([Math.cos(a) * d, Math.sin(a) * d, ['#cfe3ff', '#ffffff', '#ffd6f0', '#bcd4ff'][i % 4]]); }
 for (let i = 0; i < 1200; i++) { const a = r9() * TAU, d = Math.pow(r9(), 2) * .22; MW.push([Math.cos(a) * d, Math.sin(a) * d * .8, '#ffe7b0']); }
-const EVENTS = [[0, 'Now: you are here! 👧'], [.25, '6 crore years ago: the dinosaurs had just disappeared 🦖'], [.6, '14 crore years ago: dinosaurs ruled the Earth'], [.95, '23 crore years ago: the very first dinosaurs! We are back where we started.']];
+const EVENTS = [[0, `Now: you are here! ${Kids.profile.emoji}`], [.25, '6 crore years ago: the dinosaurs had just disappeared 🦖'], [.6, '14 crore years ago: dinosaurs ruled the Earth'], [.95, '23 crore years ago: the very first dinosaurs! We are back where we started.']];
 let galaxyYears = 0;   // in crores of years
 function drawGalaxy(t) {
   const R = Math.min(W, H) * .46, cx = W / 2, cy = H / 2, rot = -galaxyYears / 23 * TAU;

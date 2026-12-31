@@ -1,5 +1,5 @@
 /* =========================================================
-   Shared helpers for all of Kavikuyil's apps: her name, stars,
+   Shared helpers for all the games: the child's name, stars,
    sounds, read-aloud, confetti and pop-up banners.
 
    Use in an app (put it at the END of <body>, before the app's own script):
@@ -12,34 +12,47 @@
      <div class="lcard" data-say><button class="say">🔊</button>…</div>
        → the 🔊 button reads the card's heading, paragraphs and list aloud
 
-   Two children use the games. Each has their own stars and saved work.
-   The home page picks who is playing (or add ?kid=prabanjan to any link).
+   Any number of children can use the games. Each has their own stars and saved work.
    ========================================================= */
 (function () {
-  const PROFILES = [
-    { id: 'kavikuyil', name: 'Kavikuyil', nick: 'PeriyaKutty', emoji: '👧', color: '#9b5de5', grade: '1st std' },
-    { id: 'prabanjan', name: 'Prabanjan', nick: 'ChinnaKutty', emoji: '👦', color: '#118ab2', grade: 'LKG' },
-  ];
-  const GLOBAL = new Set(['kids.sound', 'kids.profile']);
+  /* ---------- who is playing? ----------
+     No child is named in the code. A grown-up types a name on the home page and it stays on this device only:
+       kids.list    = [{ id, name, emoji, level: 1 to 5, levels: { maths: 3, … }, langs: ['english', 'tamil', …], old? }]
+       kids.profile = the id of the child who is playing now
+     With no name yet, the child is simply "Kid" (id "kid"), and keeps those stars when a name is typed later. */
+  const GLOBAL = new Set(['kids.sound', 'kids.profile', 'kids.list']);
   const raw = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-  // who is playing? (?kid=… in the link wins, then the last choice)
-  let pid = raw.get('kids.profile', 'kavikuyil');
-  try { const q = new URLSearchParams(location.search).get('kid'); if (q && PROFILES.some(p => p.id === q)) { pid = q; raw.set('kids.profile', q); } } catch {}
-  const PROFILE = PROFILES.find(p => p.id === pid) || PROFILES[0];
-  const KID = PROFILE.name, NICK = PROFILE.nick;
+  const GUEST = { id: 'kid', name: 'Kid', emoji: '🧒' };
+  // names go into many pages as they are, so keep only safe characters (any language is fine)
+  const cleanName = n => String(n || '').replace(/[<>&"'`\\${}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+  let list = raw.get('kids.list', null);
+  if (!Array.isArray(list)) {
+    // First visit after names moved out of the code: turn progress already saved on this device ("<id>:kids.stars") into children.
+    list = []; const ids = new Set(); let older = false;
+    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), m = /^([a-z0-9]+):(?:kids\.stars|day\.\d{4}-\d\d-\d\d)$/.exec(k); if (m && m[1] !== 'kid') ids.add(m[1]); if (k === 'kids.stars' || k === 'tte.stars') older = true; } } catch {}
+    [...ids].sort().forEach(id => list.push({ id, name: id[0].toUpperCase() + id.slice(1), emoji: '🧒' }));
+    // the very oldest data has no id at all; it belongs to the first child the site was made for (id starting with k)
+    if (older) { const first = list.find(p => p.id[0] === 'k'); if (first) first.old = true; else list.push({ ...GUEST, old: true }); }
+    if (list.length) raw.set('kids.list', list);
+  }
+  let pid = raw.get('kids.profile', null);
+  try { const q = new URLSearchParams(location.search).get('kid'); if (q && list.some(p => p.id === q)) { pid = q; raw.set('kids.profile', q); } } catch {}
+  const PROFILE = list.find(p => p.id === pid) || list[0] || GUEST;
+  const KID = cleanName(PROFILE.name) || 'Kid', NICK = KID;
 
-  // each child's data is kept under their own name; Kavikuyil keeps her older saved data too
-  const keyOf = k => GLOBAL.has(k) ? k : `${PROFILE.id}:${k}`;
+  // each child's data is kept under their own id
+  const keyFor = (p, k) => `${p.id}:${k}`;
+  const keyOf = k => GLOBAL.has(k) ? k : keyFor(PROFILE, k);
   const store = {
     key: keyOf,
     get(k, d) {
       if (GLOBAL.has(k)) return raw.get(k, d);
       const v = raw.get(keyOf(k), undefined);
       if (v !== undefined) return v;
-      return PROFILE.id === 'kavikuyil' ? raw.get(k, d) : d;
+      return PROFILE.old ? raw.get(k, d) : d;
     },
     set(k, v) { raw.set(keyOf(k), v); },
   };
@@ -150,7 +163,8 @@
   const PRAISE = [`Super, ${KID}! 🌟`, `Awesome, ${NICK}! 🎉`, 'You got it! 🥳', `Brilliant, ${KID}! 💫`,
     `${NICK} the superstar! ⭐`, 'Wow, well done! 🦄', `High five, ${KID}! 🙌`, `So clever, ${NICK}! 🧠`, `I'm so proud of you, ${KID}! 💖`];
   const praise = () => PRAISE[rand(PRAISE.length)];
-  const forSpeech = s => s.replace(/[^\w\s!?.,']/g, '').trim();
+  // keep what the English voice can say, and the child's name in any script
+  const forSpeech = s => s.split(KID).map(x => x.replace(/[^\w\s!?.,']/g, '')).join(KID).trim();
 
   let badgeBox = null;
   const q = sel => badgeBox && badgeBox.querySelector(sel);
@@ -338,7 +352,7 @@
     if (!badgeBox) return;
     const home = badgeBox.dataset.home;
     badgeBox.innerHTML = `
-      <a class="badge" href="${home || 'index.html'}" title="${PROFILE.name} (${PROFILE.nick}). Tap 🏠 to switch child." style="text-decoration:none;color:inherit">${PROFILE.emoji} ${PROFILE.nick}</a>
+      <a class="badge" href="${home || "index.html"}#edit" title="Change the name or the child" style="text-decoration:none;color:inherit">${PROFILE.emoji} ${KID}</a>
       <span class="badge" data-b="stars" title="Stars earned in all games"></span>
       <span class="badge" data-b="trophy" title="Trophies (1 for every 10 stars)" hidden></span>
       <span class="badge" data-b="streak" title="Correct in a row" hidden></span>
@@ -351,9 +365,19 @@
   else mount();
 
   window.Kids = {
-    name: KID, nick: NICK, profile: PROFILE, profiles: PROFILES, today, game: GAME,
+    name: KID, nick: NICK, profile: PROFILE, profiles: list, named: list.length > 0, cleanName, today, game: GAME,
     setProfile(id) { raw.set('kids.profile', id); },
-    starsOf(id) { const k = id === 'kavikuyil' ? [`${id}:kids.stars`, 'kids.stars'] : [`${id}:kids.stars`]; for (const x of k) { const v = raw.get(x, undefined); if (v !== undefined) return v; } return 0; },
+    // add a child (no id) or change one; the first child to get a name keeps the stars won as "Kid"
+    saveChild(c) {
+      const id = c.id || (list.length ? 'c' + Date.now().toString(36) : GUEST.id), old = list.find(p => p.id === id);
+      const p = Object.assign(old || { id }, c, { id, name: cleanName(c.name) || 'Kid' }); if (!old) list.push(p);
+      raw.set('kids.list', list); raw.set('kids.profile', id); return p;
+    },
+    removeChild(id) {
+      const i = list.findIndex(p => p.id === id); if (i < 0) return; list.splice(i, 1); raw.set('kids.list', list); raw.set('kids.profile', null);
+      try { Object.keys(localStorage).filter(k => k.startsWith(id + ':')).forEach(k => localStorage.removeItem(k)); } catch {}
+    },
+    starsOf(id) { const p = list.find(x => x.id === id) || GUEST; return raw.get(keyFor(p, 'kids.stars'), p.old ? raw.get('kids.stars', 0) : 0); },
     store, rand, sfx, speak, speakLang, voiceFor, forSpeech, confetti, banner, praise, addStar, resetStreak,
     learn, challenges, quiz, shuffle, svgEl, birthday, setBirthday, phonics: PHONICS,
     get stars() { return state.stars; },
