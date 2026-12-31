@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess</title>
+<link rel="stylesheet" href="../../shared/kids.css?v=7">
+<style>
+  .tab { font-size: 18px; padding: 9px 16px; }
+  #board { display: grid; grid-template-columns: repeat(8, 1fr); width: 100%; max-width: 640px; margin: 0 auto; border: 8px solid #6b4a2f; border-radius: 16px; overflow: hidden; container-type: inline-size; }
+  .sq { position: relative; aspect-ratio: 1; border: 0; padding: 0; background: #f4e8cf; cursor: pointer; font: 400 10.4cqw/1 "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif; display: grid; place-items: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  .sq.d { background: #b98a5c; } .sq.last { box-shadow: inset 0 0 0 99px rgba(255,209,102,.45); } .sq.sel { box-shadow: inset 0 0 0 99px rgba(6,214,160,.55); } .sq.chk { box-shadow: inset 0 0 0 99px rgba(239,71,111,.6); } .sq.tip { box-shadow: inset 0 0 0 5px #7b3fe0; }
+  .sq:focus-visible { outline: 4px solid #7b3fe0; outline-offset: -4px; z-index: 1; }
+  .sq .w { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 2px #000, 0 2px 2px rgba(0,0,0,.4); } .sq .k { color: #23243a; text-shadow: 0 0 2px #fff; }
+  .sq .star { font-size: 7.5cqw; } .sq.go::after { content: ''; position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(4,150,110,.75); } .sq.hit::after { width: 88%; height: 88%; background: none; border: .9cqw solid rgba(214,40,80,.85); box-sizing: border-box; }
+  .sq small { position: absolute; font: 600 12px Fredoka, sans-serif; color: rgba(60,35,10,.75); left: 4px; top: 2px; } .sq small.fl { left: auto; top: auto; right: 4px; bottom: 2px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0; } .opts button { border: 3px solid #eee; background: #fff; border-radius: 16px; padding: 8px 12px; font: 600 17px Fredoka, sans-serif; color: var(--ink); cursor: pointer; } .opts button.on { border-color: var(--purple); background: #f1e9ff; } .opts button:disabled { opacity: .4; cursor: default; }
+  .opts .pc { font: 400 40px/1 "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif; min-width: 62px; } .opts .pc small { display: block; font: 600 13px Fredoka, sans-serif; letter-spacing: 1px; }
+  .info { font-size: 19px; line-height: 1.45; margin: 6px 0; } .side { font-size: 16px; color: var(--muted); text-align: center; min-height: 28px; margin: 4px 0; } .side span { font: 400 24px/1 "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif; color: var(--ink); letter-spacing: 1px; }
+  h3 { margin: 4px 0; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="big">♟️</span>
+    <div><h1>Chess</h1><small>Meet the pieces, then play a real game, <b data-kid-name>Kid</b>!</small></div>
+  </div>
+  <div class="badges" data-kids-badges data-home="../../index.html"></div>
+</header>
+
+<nav class="tabs">
+  <button class="tab active" data-tab="learn">⭐ Meet the Pieces</button>
+  <button class="tab" data-tab="pawns">🏁 Pawn Battle</button>
+  <button class="tab" data-tab="check">🛡️ Check!</button>
+  <button class="tab" data-tab="puzzle">🧩 Puzzles</button>
+  <button class="tab" data-tab="play">👑 Play</button>
+</nav>
+
+<main class="split">
+  <section class="card"><div class="side" id="top"></div><div id="board" role="grid" aria-label="Chess board"></div><div class="side" id="bottom"></div></section>
+  <div>
+    <section class="card"><div class="mascot"><span class="bird">🐦</span><div class="bubble" id="bubble" aria-live="polite"></div></div><div class="row"><button class="btn purple" id="hear">🔊 Say it again</button></div></section>
+    <section class="card" id="panel"></section>
+  </div>
+</main>
+
+<section data-learn></section>
+<footer>Made with ❤️ for <span data-kid-name>Kid</span> · Sports &amp; Games 🏅</footer>
+
+<script src="../../shared/kids.js?v=7"></script>
+<script src="engine.js?v=7"></script>
+<script>
+const $ = s => document.querySelector(s), C = Chess, K = Kids.name, store = Kids.store;
+const GLYPH = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' }, NAME = { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' };
+const g = p => GLYPH[p.toUpperCase()] + '\uFE0E';                     // the extra character stops phones turning the pawn into an emoji
+let said = '';
+const say = (t, good, quiet) => { said = t; $('#bubble').textContent = t; $('#bubble').classList.toggle('done', !!good); if (!quiet) Kids.speak(Kids.forSpeech(t)); };
+$('#hear').addEventListener('click', () => Kids.speak(Kids.forSpeech(said), true));
+const win = t => { Kids.addStar(); Kids.sfx.yay(); Kids.confetti(); say(t, true); };
+
+/* ---------- the board. A mode gives: s (state), mine() may I move now?, moves(square), play(move) ---------- */
+let mode = null, sel = -1, opts = [], last = null, tip = [], flip = false, stars = new Set(), run = 0;   // run: goes up when a game changes, so an old computer move is dropped
+const cells = Array.from({ length: 64 }, (_, i) => { const b = document.createElement('button'); b.addEventListener('click', () => tap(flip ? 63 - i : i)); $('#board').appendChild(b); return b; });
+function draw() {
+  const s = mode.s, chk = !s.pawns && !mode.free && C.inCheck(s) ? s.b.indexOf(s.w ? 'K' : 'k') : -1;
+  cells.forEach((el, i) => { const n = flip ? 63 - i : i, p = s.b[n], m = opts.find(o => o.t === n), row = n >> 3, col = n % 8;
+    el.className = 'sq' + ((row + col) % 2 ? ' d' : '') + (n === chk ? ' chk' : n === sel ? ' sel' : last && (last.f === n || last.t === n) ? ' last' : '') + (tip.includes(n) ? ' tip' : '') + (m ? (p !== '' || m.x !== undefined ? ' go hit' : ' go') : '');
+    el.innerHTML = (p ? `<span class="${C.white(p) ? 'w' : 'k'}">${g(p)}</span>` : stars.has(n) ? '<span class="star">⭐</span>' : '') + (i % 8 === 0 ? `<small>${8 - row}</small>` : '') + (i > 55 ? `<small class="fl">${'abcdefgh'[col]}</small>` : '');
+    el.setAttribute('aria-label', `${C.sq(n)}${p ? `, ${C.white(p) ? 'white' : 'black'} ${NAME[p.toUpperCase()]}` : stars.has(n) ? ', star' : ''}${m ? ', can go here' : ''}`); });
+}
+const clear = () => { sel = -1; opts = []; };
+function tap(n) {
+  if (!mode.mine()) return;
+  const to = opts.filter(m => m.t === n);
+  if (to.length) { if (to.length > 1) return promote(to); clear(); tip = []; return mode.play(to[0]); }
+  const p = mode.s.b[n];
+  if (p !== '' && C.white(p) === mode.s.w && n !== sel) { sel = n; opts = mode.moves(n); Kids.sfx.pop(); if (!opts.length) say(!mode.free && !mode.s.pawns && C.inCheck(mode.s) ? 'That one cannot save the king. Try another!' : 'That one cannot move right now. Try another!', false, true); } else clear();
+  draw();
+}
+function promote(list) {
+  const box = document.createElement('div'); box.className = 'opts'; box.id = 'promo';
+  list.forEach(m => { const b = document.createElement('button'); b.className = 'pc'; b.innerHTML = `${g(m.p)}<small>${NAME[m.p]}</small>`; b.addEventListener('click', () => { box.remove(); clear(); mode.play(m); }); box.appendChild(b); });
+  if ($('#promo')) $('#promo').remove(); $('#panel').prepend(box); box.scrollIntoView({ block: 'nearest' }); say('Your pawn made it! What should it become? The queen is the strongest.');
+}
+const buttons = (box, list) => list.forEach(([t, f, cls, off]) => { const b = document.createElement('button'); b.innerHTML = t; b.className = cls || ''; b.disabled = !!off; b.addEventListener('click', () => { Kids.sfx.pop(); f(); }); box.appendChild(b); });
+const panel = html => { $('#panel').innerHTML = html; return $('#panel'); };
+function start(m) { run++; clear(); last = null; tip = []; stars = new Set(); flip = false; mode = m; $('#top').innerHTML = $('#bottom').innerHTML = ''; }
+
+/* ---------- 1. meet the pieces: collect the stars ---------- */
+const PIECES = [
+  ['R', 'The rook goes in straight lines, as far as it likes: up, down, left or right.', 5], ['B', 'The bishop slides corner to corner, as far as it likes. It always stays on the same colour!', 3],
+  ['Q', 'The queen is the strongest. She goes like a rook AND a bishop.', 9], ['K', 'The king goes just one step, any way. He is slow, but the whole game is about him!', 0],
+  ['N', 'The knight goes in an L: two steps, then one to the side. Only the knight can jump over others!', 3], ['P', 'The pawn walks forward one step, or two on its first go. It takes corner to corner.', 1]];
+function learn(pi = 0, lvl = 0) {
+  const [P, how, pts] = PIECES[pi]; start({ free: true });
+  // walk the piece about to place the stars, so every star can be reached; the same level is the same each time
+  let seed = (pi + 1) * 977 + (lvl + 1) * 131; const rnd = n => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * n); };
+  const b = Array(64).fill(''), from = P === 'P' ? 48 + 2 + rnd(4) : 56 + rnd(8), want = P === 'P' ? 4 : 2 + lvl * 2; let at = from;
+  for (let k = 0, guard = 0; k < want && guard < 300; guard++) {
+    let to; if (P === 'P') { const side = k && rnd(3) <= lvl ? (rnd(2) ? 1 : -1) : 0, c = at % 8 + side; if (c < 0 || c > 7) continue; to = at - 8 + side; if (side) b[to] = 'p'; else stars.add(to); }
+    else { const t = b.slice(); t[at] = P; const ms = C.rough({ b: t, w: true, c: '', ep: -1, h: 0 }); to = ms[rnd(ms.length)].t; if (to === from || stars.has(to)) continue; stars.add(to); }
+    at = to; k++; }
+  b[from] = P; let steps = 0;
+  mode.s = { b, w: true, c: '', ep: -1, h: 0, pawns: true };
+  mode.mine = () => true; mode.moves = n => C.rough(mode.s, n);
+  mode.play = m => { const took = mode.s.b[m.t] !== ''; mode.s = { ...C.make(mode.s, m), w: true, ep: -1 }; last = m; steps++; const got = stars.delete(m.t); got || took ? Kids.sfx.tick() : Kids.sfx.pop();
+    const left = stars.size + mode.s.b.filter(x => x === 'p').length;
+    if (!left) { const d = store.get('chess.learn', {}); d[P] = Math.max(d[P] || 0, lvl + 1); store.set('chess.learn', d); mode.mine = () => false; win(`${Kids.praise()} All collected in ${steps} moves!`); view(true); }
+    else { if (P === 'P' && !C.rough(mode.s).length || P === 'P' && [...stars].some(x => x >> 3 >= m.t >> 3)) { mode.mine = () => false; say('Pawns never go back, so that one is out of reach. Tap Start again!'); } else if (got || took) say(`${left} to go!`, false, true); sel = m.t; opts = mode.mine() ? mode.moves(m.t) : []; }
+    draw(); };
+  function view(done) {
+    const d = store.get('chess.learn', {}), p = panel(`<div class="opts" id="ps"></div><h3>The ${NAME[P]}${pts ? ` · worth ${pts}` : ' · never taken!'}</h3><p class="info">${how}</p><p class="info">⭐ Collect everything! Tap the piece, then a green dot.${P === 'P' ? ' Take the black pawns too.' : ''}</p><div class="opts" id="lv"></div><div class="row" id="go"></div>`);
+    buttons(p.querySelector('#ps'), PIECES.map(([x], i) => [`${g(x)}<small>${'⭐'.repeat(d[x] || 0) || '·'}</small>`, () => learn(i, Math.min(d[x] || 0, 2)), 'pc' + (i === pi ? ' on' : '')]));
+    buttons(p.querySelector('#lv'), [0, 1, 2].map(i => [`Level ${i + 1}`, () => learn(pi, i), i === lvl ? 'on' : '']));
+    buttons(p.querySelector('#go'), [['🔁 Start again', () => learn(pi, lvl), 'btn orange'], ...(done ? [lvl < 2 ? ['Next level ➡️', () => learn(pi, lvl + 1), 'btn green'] : pi < 5 ? [`Meet the ${NAME[PIECES[pi + 1][0]]} ➡️`, () => learn(pi + 1), 'btn green'] : ['🏁 Try Pawn Battle', () => tab('pawns'), 'btn green']] : [])]);
+  }
+  sel = from; opts = mode.moves(from); view(); draw(); say(how);
+}
+
+/* ---------- a game against the computer or a friend (Pawn Battle and the full game) ---------- */
+const FOES = [[1, '🐣 Easy'], [2, '🐥 Medium'], [3, '🦅 Harder'], [0, '👫 A friend here']];
+function game(kind, setup = {}) {
+  const pawns = kind === 'pawns', K1 = `chess.${kind}`, saved = setup.fresh ? null : store.get(K1, null);
+  const foe = setup.foe ?? saved?.foe ?? 1, me = pawns ? true : setup.me ?? saved?.me ?? true;       // me: do I play White?
+  start({}); flip = !me; const id = run, begin = () => pawns ? { ...C.parse('8/pppppppp/8/8/8/8/PPPPPPPP/8 w - - 0 1'), pawns: true } : C.parse(C.START);
+  let hist = [], states = [begin()], over = null; const s = () => states[states.length - 1];
+  const push = m => { states.push(C.make(s(), m)); hist.push(m); };
+  if (saved) try { for (const m of saved.moves) { const ok = C.legal(s(), m.f).find(x => x.t === m.t && x.p === m.p); if (!ok) break; push(ok); } } catch {}
+  Object.defineProperty(mode, 's', { get: s });
+  const myTurn = () => !foe || s().w === me; mode.mine = () => !over && myTurn(); mode.moves = n => C.legal(s(), n);
+  const keep = () => store.set(K1, { foe, me, moves: over ? [] : hist.map(({ f, t, p }) => ({ f, t, p })) });
+  const who = w => !foe ? (w ? 'White' : 'Black') : w === me ? K : 'the computer';
+  mode.play = m => { const hit = s().b[m.t] !== '' || m.x !== undefined, mine = myTurn(); push(m); last = m; hit ? Kids.sfx.tick() : Kids.sfx.pop(); after(mine, hit, m); };
+  function after(mine, hit, m) {
+    over = C.result(s(), states.map(C.key)); keep(); draw(); view();
+    if (over) return finish();
+    const chk = !pawns && C.inCheck(s());
+    if (foe && !myTurn()) { if (chk) say('Check! Good move. The computer must save its king.'); else if (mine) say(hit ? 'You took one! Now the computer thinks…' : 'The computer is thinking… 🤔', false, true); setTimeout(() => { if (run !== id) return; const c = C.pick(s(), foe); if (c) mode.play(c); }, 450); }
+    else if (chk) say(foe ? `Check! Your king is in danger, ${K}. Move him, block, or take the attacker.` : `Check! ${who(s().w)}, save your king!`);
+    else if (foe) say(m && !mine ? (hit ? `The computer took one with its ${NAME[s().b[m.t].toUpperCase()]}. Your turn!` : 'Your turn! Look before you move: is anything in danger?') : 'You go first!', false, true);
+    else say(`${who(s().w)} to move.`, false, true);
+  }
+  function finish() {
+    const t = store.get('chess.tally', { won: 0, played: 0 }); t.played++;
+    if (over.win === null) { Kids.addStar(); Kids.sfx.yay(); say(`It is a draw: ${over.why}. Shake hands! 🤝`, true); }
+    else if (!foe || over.win === me) { t.won++; win(foe ? `${pawns ? 'You win' : 'Checkmate'}! You did it, ${K}! 🏆 Say "good game"!` : `${over.why === 'checkmate' ? 'Checkmate! ' : ''}${who(over.win)} wins! Shake hands and say "good game". 🤝`); }
+    else { Kids.addStar(); say(`The computer won this time: ${over.why}. Good game, ${K}! Every champion loses often, and learns each time. Play again? 💪`); }
+    store.set('chess.tally', t); view();
+  }
+  function view() {
+    const start0 = begin().b, gone = w => { const n = {}; start0.forEach(p => { if (p && C.white(p) === w) n[p] = (n[p] || 0) + 1; }); s().b.forEach(p => { if (p && C.white(p) === w) n[p]--; }); return Object.entries(n).filter(([p, k]) => k > 0 && p.toUpperCase() !== 'K').map(([p, k]) => g(p).repeat(k)).join(''); };
+    $('#top').innerHTML = `${me ? 'Black' : 'White'}${foe ? ' (computer)' : ''} took: <span>${gone(me) || '–'}</span>`; $('#bottom').innerHTML = `${me ? 'White' : 'Black'}${foe ? ` (${K})` : ''} took: <span>${gone(!me) || '–'}</span>`;
+    const t = store.get('chess.tally', { won: 0, played: 0 });
+    const p = panel(`${pawns ? '<p class="info">🏁 Only pawns! <b>First to the other side wins.</b> You also win by taking every enemy pawn.</p>' : '<p class="info">👑 Trap the enemy king: that is <b>checkmate</b>.</p>'}<h3>Play with</h3><div class="opts" id="fo"></div>${pawns || !foe ? '' : '<div class="opts" id="co"></div>'}<div class="row" id="go"></div><p class="side">🏆 ${t.won} won · ${t.played} played${over ? '' : ' · your game is saved'}</p>`);
+    const ask = f => { if (hist.length < 4 || over || confirm('Start a new game? This one will be lost.')) f(); };
+    buttons(p.querySelector('#fo'), FOES.map(([n, t]) => [t, () => ask(() => game(kind, { fresh: true, foe: n, me: n ? me : true })), n === foe ? 'on' : '']));
+    if (p.querySelector('#co')) buttons(p.querySelector('#co'), [[true, '⚪ I am White'], [false, '⚫ I am Black']].map(([w, t]) => [t, () => ask(() => game(kind, { fresh: true, foe, me: w })), w === me ? 'on' : '']));
+    buttons(p.querySelector('#go'), [['🆕 New game', () => ask(() => game(kind, { fresh: true, foe, me })), 'btn green'],
+      ['↩️ Undo', () => { let k = foe && myTurn() ? 2 : 1; while (k-- && hist.length > (foe && !me ? 1 : 0)) { states.pop(); hist.pop(); } clear(); tip = []; last = hist[hist.length - 1] || null; over = null; keep(); draw(); view(); say('Moved back. Think again!', false, true); }, 'btn', over || !hist.length || !myTurn()],
+      ['💡 Hint', () => { const b = C.rank(s(), 2)[0].m; clear(); tip = [b.f, b.t]; draw(); say(`Look at the ${NAME[s().b[b.f].toUpperCase()]} on ${C.sq(b.f)}. Could it go to ${C.sq(b.t)}?`); }, 'btn purple', over || !myTurn()]]);
+  }
+  last = hist[hist.length - 1] || null; draw(); view(); if (pawns && !hist.length) say('Pawn Battle! Get one pawn to the other side first. Tap a white pawn to begin.'); after(false, false, hist.length ? last : null);
+}
+
+/* ---------- 3. check: escape it, and tell what it is ---------- */
+const ESCAPE = ['4r2k/8/8/8/8/8/3P1P2/4K3', '4r2k/8/8/8/8/3B4/3P1P2/3QKR2', '4r2k/8/8/7B/8/8/3P1P2/3RKR2', '7k/8/8/8/8/3n4/3PPP2/3QKR2', 'q6k/8/8/8/8/8/7P/4R2K', '7k/8/8/8/7b/8/3PP1P1/3QKB2'];
+const WHAT = ['R5k1/5ppp/8/8/8/8/8/6K1 b', '4r2k/8/8/8/8/8/3P1P2/4K3 w', '7k/5Q2/6K1/8/8/8/8/8 b', '6k1/6Q1/5K2/8/8/8/8/8 b', '6k1/5ppp/8/8/8/8/5PPP/R5K1 w', '7k/7p/8/8/8/2B5/8/6K1 b', 'k7/2Q5/1K6/8/8/8/8/8 b', '6rk/5Npp/8/8/8/8/8/6K1 b'];
+const TYPES = [['check', '⚠️ Check'], ['checkmate', '👑 Checkmate'], ['stalemate', '🤝 Stalemate'], ['nothing', '😌 No danger']];
+const typeOf = s => { const r = C.result(s); return r && r.why === 'checkmate' ? 'checkmate' : r && r.why === 'stalemate' ? 'stalemate' : C.inCheck(s) ? 'check' : 'nothing'; };
+function check(i = 0) {
+  const esc = i < ESCAPE.length, total = ESCAPE.length + WHAT.length; start({}); let done = false;
+  mode.s = C.parse(esc ? ESCAPE[i] + ' w - - 0 1' : WHAT[i - ESCAPE.length] + ' - - 0 1');
+  mode.mine = () => esc && !done; mode.moves = n => C.legal(mode.s, n);
+  const nav = p => buttons(p.querySelector('#go'), [['⬅️', () => check((i + total - 1) % total), 'btn'], [done ? 'Next ➡️' : 'Skip ➡️', () => check((i + 1) % total), done ? 'btn green' : 'btn']]);
+  mode.play = m => { const b = mode.s.b, how = b[m.f] === 'K' ? 'You moved the king to safety' : b[m.t] !== '' ? 'You took the attacker' : 'You blocked the way'; mode.s = C.make(mode.s, m); last = m; done = true; draw(); view(); win(`${how}! The king is safe. 🛡️`); };
+  function view() {
+    const p = panel(`<h3>${i + 1} of ${total}</h3>${esc ? '<p class="info"><b>Check</b> means a king is under attack. You must save him now. There are 3 ways:</p><p class="info">🏃 <b>Move</b> the king away<br>🧱 <b>Block</b> the attacker<br>⚔️ <b>Take</b> the attacker</p>'
+      : `<p class="info">It is <b>${mode.s.w ? 'White' : 'Black'}</b>'s turn. What is it?</p><div class="opts" id="ty"></div><p class="info">⚠️ <b>Check:</b> attacked, but can escape<br>👑 <b>Checkmate:</b> attacked, and no escape. Game over!<br>🤝 <b>Stalemate:</b> not attacked, but cannot move at all. A draw</p>`}<div class="row" id="go"></div>`); nav(p);
+    if (!esc) { let first = true; const right = typeOf(mode.s); buttons(p.querySelector('#ty'), TYPES.map(([id, t]) => [t, () => { if (done) return; if (id === right) { done = true; const m = { check: 'Yes, check! The king can still escape.', checkmate: 'Yes, checkmate! No escape anywhere.', stalemate: 'Yes, stalemate! No check, but no move either, so it is a draw.', nothing: 'Yes, the king is safe here.' }[id]; if (first) win(m); else { Kids.sfx.yay(); say(m, true); } p.querySelector('#go').innerHTML = ''; nav(p); } else { first = false; Kids.sfx.oops(); say(C.inCheck(mode.s) ? 'Look again: the king IS attacked. Can he get away?' : 'Look again: is anything attacking the king? Can this side move?'); } }])); }
+  }
+  view(); draw(); say(esc ? 'Check! Your white king is in danger. Can you save him?' : `Look at the ${mode.s.w ? 'white' : 'black'} king. Is it check, checkmate, stalemate, or no danger?`);
+}
+
+/* ---------- 4. puzzles: White gives checkmate in one move. Each has exactly one answer (checked with the engine) ---------- */
+const PUZ = [['👸 The queen and king work together', '5k2/8/p4K2/8/8/8/8/3Q4', 'k7/8/1K6/8/8/p3Q3/8/8', '5k2/8/p4K2/8/8/6Q1/8/8', '8/6p1/8/5K2/7k/8/8/3Q4'],
+  ['🏰 Rooks', '1k6/8/1K6/2R5/8/2R5/8/8', '7k/1R6/8/R7/8/8/7K/8', '1R6/8/8/6R1/8/K7/7k/8', 'k7/2R5/7R/8/5K2/8/8/8', '7k/5K2/2p1R3/5N2/8/8/8/8', '8/5K1k/8/8/5R2/8/3p4/2N5'],
+  ['🚪 Trapped on the back row', '6k1/5ppp/8/8/8/Rn6/5PPP/3b2K1', '2n3k1/b4ppp/4R3/8/8/8/5PPP/6K1', '6k1/5ppp/8/8/8/n7/2R2PPP/6Kb', '1n4k1/1r3ppp/8/8/8/8/3Q1PPP/6K1', '6k1/5ppp/8/r5Q1/8/2n5/5PPP/6K1', '6k1/5ppp/8/8/r4Q2/8/2n2PPP/6K1'],
+  ['🤝 The queen has a helper', '5rk1/2n2ppp/8/8/3B2Q1/8/5PPP/6K1', '5rk1/5ppp/n6Q/4B3/8/8/5PPP/6K1', '5rk1/4nppp/6B1/8/7Q/8/5PPP/6K1', '5rk1/5ppp/4N3/7b/8/8/1Q3PPP/6K1', '5rk1/5ppp/1b6/6NQ/8/8/5PPP/6K1', '5rk1/5ppp/7Q/7N/8/8/4bPPP/6K1'],
+  ['🐴 The jumping knight', '6rk/6pp/7N/1q6/8/8/5PPP/6K1', '6rk/6pp/3q4/4N3/8/8/5PPP/6K1']].flatMap(([t, ...f]) => f.map(x => [t, x]));
+function puzzle(i) {
+  const solved = new Set(store.get('chess.puzzles', [])); if (i === undefined) { i = PUZ.findIndex((_, k) => !solved.has(k)); if (i < 0) i = 0; }
+  start({}); const first = C.parse(PUZ[i][1] + ' w - - 0 1'), ans = C.mates(first)[0]; let done = false, help = 0, busy = false, clean = true; mode.s = first;
+  mode.mine = () => !done && !busy; mode.moves = n => C.legal(mode.s, n);
+  mode.play = m => { const n = C.make(first, m); mode.s = n; last = m; draw();
+    if (typeOf(n) === 'checkmate') { done = true; if (!solved.has(i)) { solved.add(i); store.set('chess.puzzles', [...solved]); } if (clean) win(`Checkmate! ${Kids.praise()}`); else { Kids.sfx.yay(); say('Checkmate! You found it!', true); } view(); return; }
+    clean = false; busy = true; const id = run; Kids.sfx.oops();
+    const out = C.legal(n)[0], t = typeOf(n); say(t === 'check' ? (n.b[out.f] === 'k' ? `Check! But the king runs to ${C.sq(out.t)}. Find a move with no escape.` : `Check! But the ${NAME[n.b[out.f].toUpperCase()]} can save the king. Try again.`) : t === 'stalemate' ? 'Oh! That is stalemate, a draw. The king must be attacked. Try again.' : 'The king is not attacked yet. Look for a check!');
+    setTimeout(() => { if (run !== id) return; busy = false; mode.s = first; last = null; draw(); }, 1700); };
+  function view() {
+    const p = panel(`<h3>Puzzle ${i + 1} of ${PUZ.length} ${solved.has(i) ? '✅' : ''}</h3><p class="info"><b>${PUZ[i][0]}</b><br>You are White. <b>Checkmate in ONE move!</b></p><div class="row" id="go"></div><p class="side">✅ ${solved.size} of ${PUZ.length} solved</p>`);
+    buttons(p.querySelector('#go'), [['⬅️', () => puzzle((i + PUZ.length - 1) % PUZ.length), 'btn'], ['💡 Hint', () => { clean = false; help++; tip = help === 1 ? [ans.f] : [ans.f, ans.t]; draw(); say(help === 1 ? `Use the ${NAME[first.b[ans.f].toUpperCase()]}!` : `Put it on ${C.sq(ans.t)}!`); }, 'btn purple', done], [done ? 'Next ➡️' : 'Skip ➡️', () => puzzle((i + 1) % PUZ.length), done ? 'btn green' : 'btn']]);
+  }
+  view(); draw(); say('Find the checkmate in one move! Where can the black king NOT escape?');
+}
+
+const TABS = { learn: () => { const d = store.get('chess.learn', {}), i = PIECES.findIndex(([p]) => (d[p] || 0) < 3); learn(i < 0 ? 0 : i, i < 0 ? 0 : d[PIECES[i][0]] || 0); }, pawns: () => game('pawns'), check: () => check(), puzzle: () => puzzle(), play: () => game('play') };
+function tab(t) { document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === t)); TABS[t](); }
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => { Kids.sfx.pop(); tab(b.dataset.tab); }));
+
+Kids.learn({
+  why: ['Chess is a battle of thinking. You ask "What will happen if I go there?" before you move, and that helps with maths, reading and everyday choices too.', 'Before every move, check two things: is anything of mine in danger? What can I take safely?'],
+  imagine: ['Imagine you are the king. Who stands in front of you? Who can jump to help? Where could you hide?'],
+  wow: ['Chess began in India about 1,500 years ago! It was called chaturanga, for the four parts of an army: foot soldiers, horses, elephants and chariots.', 'After each side has made just one move, the board can already look 400 different ways!'],
+  talk: ['Which piece is your favourite, and why?', 'How do you feel when you lose? What could you say to the winner?', 'Show a grown-up how the knight jumps.'],
+});
+tab('learn');
+</script>
+</body>
+</html>

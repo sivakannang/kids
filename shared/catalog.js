@@ -1,5 +1,5 @@
 /* =========================================================
-   Every game on the home page: 8 subjects → sections → games.
+   Every game on the home page: 9 subjects → sections → games.
    A game:   [emoji, name, about, folder, levels, skills]      e.g. levels '2-4', skills 'lr'
    An idea:  [emoji, name, about]                               shown as "Coming soon"
    Skills:   l = listen, s = speak, r = read, w = write, t = think, d = do
@@ -176,6 +176,14 @@ window.CATALOG = (function () {
         ['🛒', 'Money Shop', 'Buy toys with ₹ coins and notes, and work out the change', 'maths/money-shop', '4-5', 't'],
         ['🤔', 'Need or Want?', 'Do I need it, or do I just want it?'], ['🐷', 'My Piggy Bank', 'Save a little for something special'], ['💼', 'Where Does Money Come From?', 'Work, earning, saving and giving'] ] },
       { name: '🛡️ Staying safe', items: [ ['🚦', 'Road Safety', 'Stop, look and cross'], ['🛑', 'Safe and Unsafe', 'Fire, sharp things, water and medicine'], ['🙅', 'My Body Is Mine', 'To play with a parent: safe touch, and who to tell'] ] } ] },
+
+    { id: 'sports', e: '🏅', name: 'Sports & Games', about: 'Chess, sports, moving and playing fair', color: 'c-brown', sections: [
+      { name: '♟️ Board games', items: [
+        ['♟️', 'Chess', 'Meet the pieces, solve puzzles, and play the computer or a friend', 'sports/chess', '3-5', 'td'],
+        ['⭕', 'Noughts and Crosses', 'Three in a row wins'], ['🐍', 'Snakes and Ladders', 'A game that began in India'], ['🟢', 'Ludo', 'Race all four home'] ] },
+      { name: '🏏 Know the sport', items: [ ['🏏', 'Cricket', 'Bat, bowl and field: how it works'], ['⚽', 'Football', 'Teams, goals and rules'], ['🤼', 'Kabaddi and Kho-Kho', 'Fast Indian games'], ['🏸', 'Badminton, Hockey and More', 'What do you need, and how do you win?'], ['🏆', 'Sports Stars', 'Indian champions, and how they practised'] ] },
+      { name: '🤸 Move your body', items: [ ['🧘', 'Yoga for Kids', 'Tree, cat, cobra and more'], ['🤸', 'Daily Exercise', 'Stretch, jump and balance'] ] },
+      { name: '🤝 Good sport', items: [ ['🤝', 'Winning and Losing', 'How to win kindly and lose bravely'], ['⚖️', 'Playing Fair', 'What would you do?'] ] } ] },
 
     { id: 'art', e: '🎨', name: 'Art & Music', about: 'Draw, mix colours, play and drum', color: 'c-teal', sections: [
       { name: '🎨 Art', items: [

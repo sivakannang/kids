@@ -201,3 +201,5 @@ An 8-step English course in `ready/` for children getting ready for 1st standard
 3. 🌰 Seed and 🌱 Sprout games.
 4. 💛 Me & Others: "What would you do?" stories. Parents review the safety section before it goes live.
 5. Tamil, Hindi and Kannada: tracing, sentences and stories.
+
+**Also added:** 🏅 Sports & Games, starting with ♟️ Chess (`sports/chess/`).

@@ -26,6 +26,7 @@
   .c-purple { background: linear-gradient(135deg, #9b5de5, #7b3fe0); } .c-blue { background: linear-gradient(135deg, #2b94cc, #0f7299); }
   .c-green { background: linear-gradient(135deg, #17a67c, #04805f); } .c-orange { background: linear-gradient(135deg, #f58a1f, #d96400); }
   .c-pink { background: linear-gradient(135deg, #ec5fb3, #c92f88); } .c-red { background: linear-gradient(135deg, #f2607c, #d93356); }
+  .c-brown { background: linear-gradient(135deg, #b0703a, #85491b); }
   .c-teal { background: linear-gradient(135deg, #1ba3bd, #007a99); } .c-sun { background: linear-gradient(135deg, #e59a00, #bf7300); }
   .ptasks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 10px; }
   .ptask { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); background: #f6f3ff; border-radius: 20px; padding: 12px 14px; border: 3px solid transparent; }
@@ -89,7 +90,7 @@ function todaysGames() {
   const eng = levelOf('english'), step = eng >= 2 && eng <= 4 && myLangs.includes('english') && Steps.next();
   if (step) out.push(C.games.find(g => g.key === `ready/${step.id}`)); else add(of('lang').filter(g => g.sec.track === 'english'), 0);
   const other = myLangs.filter(l => l !== 'english'); if (other.length) add(of('lang').filter(g => g.sec.track === other[dayNo % other.length]), 1);
-  add(of('maths', 'think'), 2); add(of('science', 'evs', 'world'), 3); add(of('life', 'art'), 4);
+  add(of('maths', 'think'), 2); add(of('science', 'evs', 'world'), 3); add(of('life', 'art', 'sports'), 4);
   store.set('practice.today', { day: Kids.today(), keys: out.map(g => g.key) });
   return out;
 }
