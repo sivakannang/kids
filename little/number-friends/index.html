@@ -14,6 +14,9 @@
   .ob.c { opacity: .5; transform: scale(.85); }
   .ob .k { position: absolute; top: -4px; right: -4px; background: var(--purple); color: #fff; border-radius: 999px; font-size: 15px; font-weight: 700; padding: 1px 7px; font-family: 'Fredoka', sans-serif; }
   .word { text-align: center; font-size: 40px; font-weight: 700; color: var(--purple); }
+  .dots { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .dots i { width: 18px; height: 18px; border-radius: 50%; background: #e6e0f0; } .dots i.done { background: #06d6a0; } .dots i.cur { background: #ff9f1c; transform: scale(1.25); }
+  .fin .e { font-size: 80px; line-height: 1.1; } .fin h2 { margin: 6px 0; font-size: 34px; }
 </style>
 </head>
 <body>
@@ -51,16 +54,20 @@
   </section>
 
   <section class="card center" data-panel="find" hidden>
-    <div class="row" style="margin-top:0"><button class="btn big purple" id="fHear">🔊 Listen</button></div>
-    <div class="bigchoices" id="fChoices"></div>
-    <div class="row"><button class="btn big orange" id="fNext" hidden>Next ➡️</button></div>
+    <div id="fPlay"><div class="dots" id="fDots"></div>
+      <div class="row" style="margin-top:0"><button class="btn big purple" id="fHear">🔊 Listen</button></div>
+      <div class="bigchoices" id="fChoices"></div>
+      <div class="row"><button class="btn big orange" id="fNext" hidden>Next ➡️</button></div></div>
+    <div class="fin" id="fEnd" hidden></div>
   </section>
 
   <section class="card center" data-panel="count" hidden>
-    <div class="label" style="margin-top:0">Tap each one to count it, then pick the number!</div>
-    <div class="objs" id="cObjs"></div>
-    <div class="bigchoices" id="cChoices"></div>
-    <div class="row"><button class="btn big orange" id="cNext" hidden>Next ➡️</button></div>
+    <div id="cPlay"><div class="dots" id="cDots"></div>
+      <div class="label" style="margin-top:0">Tap each one to count it, then pick the number!</div>
+      <div class="objs" id="cObjs"></div>
+      <div class="bigchoices" id="cChoices"></div>
+      <div class="row"><button class="btn big orange" id="cNext" hidden>Next ➡️</button></div></div>
+    <div class="fin" id="cEnd" hidden></div>
   </section>
 </main>
 
@@ -93,51 +100,74 @@ function showLearn() {
   $('#nBig').textContent = n; $('#nWord').textContent = W[n];
   countObjs($('#nObjs'), n, thing);
   $("#nTrace").href = `../trace-it/index.html?set=nums&c=${String(n)[0]}`;
-  say(`This is ${n}, ${W[n]}! Can you count ${n} ${n === 1 ? 'thing' : 'things'}? Tap each one! 👆`);
-  Little.sayList([`${W[n]}!`, `This is number ${W[n]}.`]);
+  say(`${n}, ${W[n]}! Tap and count 👆`);
+  Little.say(`${W[n]}!`);
 }
 $('#nCount').addEventListener('click', () => Little.sayList(Array.from({ length: n }, (_, k) => W[k + 1]).concat(`${W[n]}!`), 0.9));
 Little.saidIt($('#nSaid'), c => { say(`${c} You said ${W[n]}! 🎉`); if (n < max) setTimeout(() => { n++; showLearn(); }, 1500); });
 
+/* ---------- quiz rounds: every number once in mixed order (at most 10 a round); a missed number comes back once at the end ---------- */
+function makeRound(id, top, ask, win) {
+  const E = x => $('#' + id + x); let left = [], q = [], i = 0, sure = true;
+  const draw = () => { E('Dots').innerHTML = q.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'cur' : ''}"></i>`).join(''); };
+  function start(fresh) {
+    if (fresh || !left.length) { left = shuffle(Array.from({ length: top() }, (_, k) => k + 1)); sure = true; }
+    q = left.splice(0, 10).map(v => ({ v })); i = 0; E('End').hidden = true; E('Play').hidden = false; draw(); ask(q[0].v);
+  }
+  function miss() { if (q[i].again) sure = false; else { q.push({ v: q[i].v, again: true }); draw(); } }
+  function right() { i++; draw(); E('Next').textContent = i < q.length ? 'Next ➡️' : 'Finish 🏁'; E('Next').hidden = false; }
+  function finish() {
+    const all = !left.length, t = !all ? 'You finished 10 numbers!' : sure ? win(top()) : `You finished 1 to ${top()}!`;
+    const up = all && sure ? [5, 10, 20].find(m => m > max && (id === 'f' || m <= 10)) : 0;
+    E('Play').hidden = true; E('End').hidden = false;
+    E('End').innerHTML = `<div class="e">🏆</div><h2>${t}</h2><div class="row"><button class="btn big green" data-go>${all ? '🔁 Play again' : 'Next 10 numbers ➡️'}</button>${up ? `<button class="btn big orange" data-up>Try 1 to ${up} ➡️</button>` : ''}</div>`;
+    E('End').querySelector('[data-go]').addEventListener('click', () => { Kids.sfx.pop(); start(all); });
+    if (up) E('End').querySelector('[data-up]').addEventListener('click', () => $(`#range [data-max="${up}"]`).click());
+    const c = Little.cheer(); say(`${c} 🎉`); Little.sayList([c, t]); Kids.confetti();
+  }
+  E('Next').addEventListener('click', () => { Kids.sfx.pop(); i < q.length ? ask(q[i].v) : finish(); });
+  return { start, miss, right };
+}
+
 /* ---------- find the number ---------- */
 let target = 1, first = true;
-function newFind() {
-  target = 1 + R(max); first = true;
+const findRound = makeRound('f', () => max, newFind, t => `You know 1 to ${t}!`);
+function newFind(v) {
+  target = v; first = true;
   const o = new Set([target]); while (o.size < 3) o.add(1 + R(max));
   $('#fNext').hidden = true;
   Little.choose($('#fChoices'), shuffle([...o]).map(x => ({ label: String(x), ok: x === target })), () => {
-    if (first) Kids.addStar(); const c = Little.cheer(); say(`${c} That's ${W[target]}! 🎉`); Little.sayList([c, `That's ${W[target]}!`]); Kids.confetti(); $('#fNext').hidden = false;
-  }, () => { first = false; say('Not that one. Listen again! 👂'); fHear(); });
+    if (first) Kids.addStar(); const c = Little.cheer(); say(`${c} That's ${W[target]}! 🎉`); Little.sayList([c, `That's ${W[target]}!`]); Kids.confetti(); findRound.right();
+  }, () => { if (first) findRound.miss(); first = false; say('Not that one. Listen again! 👂'); fHear(); });
   fHear();
 }
 function fHear() { say(`Where is number ${W[target]}? 👆`); Little.say(`Where is number ${W[target]}?`); }
 $('#fHear').addEventListener('click', fHear);
-$('#fNext').addEventListener('click', () => { Kids.sfx.pop(); newFind(); });
 
 /* ---------- how many? ---------- */
 let cnt = 1, cfirst = true;
-function newCount() {
-  cnt = 1 + R(Math.min(max, 10)); cfirst = true;
+const countRound = makeRound('c', () => Math.min(max, 10), newCount, t => `You can count to ${t}!`);
+function newCount(v) {
+  cnt = v; cfirst = true;
   const thing = THINGS[R(THINGS.length)];
   countObjs($('#cObjs'), cnt, thing, c => { if (c === cnt) say(`You counted them all! How many? Tap the number 👇`); });
   const o = new Set([cnt]); while (o.size < 3) o.add(Math.max(1, cnt + R(5) - 2));
   $('#cNext').hidden = true;
   Little.choose($('#cChoices'), shuffle([...o]).map(x => ({ label: String(x), ok: x === cnt })), () => {
-    if (cfirst) Kids.addStar(); const c = Little.cheer(); say(`${c} There are ${W[cnt]}! 🎉`); Little.sayList([c, `There are ${W[cnt]}!`]); Kids.confetti(); $('#cNext').hidden = false;
-  }, () => { cfirst = false; say('Hmm, let\'s count again, one by one! 👆'); Little.say('Let\'s count again, one by one.'); });
+    if (cfirst) Kids.addStar(); const c = Little.cheer(); say(`${c} There ${cnt === 1 ? 'is' : 'are'} ${W[cnt]}! 🎉`); Little.sayList([c, `There ${cnt === 1 ? 'is' : 'are'} ${W[cnt]}!`]); Kids.confetti(); countRound.right();
+  }, () => { if (cfirst) countRound.miss(); cfirst = false; say('Hmm, let\'s count again, one by one! 👆'); Little.say('Let\'s count again, one by one.'); });
   say('How many are there? Tap each one to count! 👆'); Little.say('How many are there? Let\'s count!');
 }
-$('#cNext').addEventListener('click', () => { Kids.sfx.pop(); newCount(); });
 
 $('#range').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   max = +b.dataset.max; n = Math.min(n, max); Kids.sfx.pop(); $('#range').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
-  const t = document.querySelector('.tab.active').dataset.tab; t === 'learn' ? showLearn() : t === 'find' ? newFind() : newCount();
+  const t = document.querySelector('.tab.active').dataset.tab; t === 'learn' ? showLearn() : t === 'find' ? findRound.start(true) : countRound.start(true);
 }));
 document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
   Kids.sfx.pop();
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
   document.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== b.dataset.tab);
-  if (b.dataset.tab === 'learn') showLearn(); if (b.dataset.tab === 'find') newFind(); if (b.dataset.tab === 'count') newCount();
+  if (b.dataset.tab === 'learn') showLearn(); if (b.dataset.tab === 'find') findRound.start(true); if (b.dataset.tab === 'count') countRound.start(true);
 }));
 showLearn();
 </script>
